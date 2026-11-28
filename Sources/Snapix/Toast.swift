@@ -18,10 +18,17 @@ enum Toast {
         let label = NSTextField(labelWithString: text)
         label.font = .systemFont(ofSize: 14, weight: .medium)
         label.textColor = .white
-        label.lineBreakMode = .byTruncatingTail
-        label.maximumNumberOfLines = 2
-        label.preferredMaxLayoutWidth = 520
-        let size = label.fittingSize
+        label.lineBreakMode = .byWordWrapping
+        label.maximumNumberOfLines = 0
+        label.alignment = .center
+        let maxTextWidth = min(520, (NSScreen.main?.frame.width ?? 800) - 120)
+        label.preferredMaxLayoutWidth = maxTextWidth
+        // Measure the wrapped text explicitly: fittingSize ignores the width limit and clips long messages.
+        let bounds = (text as NSString).boundingRect(with: NSSize(width: maxTextWidth, height: .greatestFiniteMagnitude),
+                                                     options: [.usesLineFragmentOrigin, .usesFontLeading],
+                                                     attributes: [.font: label.font as Any])
+        let size = NSSize(width: ceil(bounds.width) + 2, height: ceil(bounds.height))
+        label.frame.size = size
 
         let iconWidth: CGFloat = symbol == nil ? 0 : 26
         let box = NSVisualEffectView(frame: NSRect(x: 0, y: 0, width: size.width + 40 + iconWidth, height: size.height + 24))
