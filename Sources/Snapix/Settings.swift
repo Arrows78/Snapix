@@ -72,6 +72,8 @@ enum Pref {
         "jpegQuality": 0.9,
         "downscale": false,
         "escCopy": true,
+        "closeAfterCopy": true,
+        "reopenLastCapture": true,
         "escSave": false,
         "colorFormat": "hex",
         "ocrRemoveBreaks": false,
@@ -219,7 +221,7 @@ enum Pref {
 /// Everything the user can trigger from the menu bar, a hotkey or a `snapix://` URL.
 enum Action: String, CaseIterable {
     case area, fullscreen, window, activeWindow, delayed, repeatArea
-    case scrolling, scrollingUp, scrollingManual, quickAccess, application, element, ocr, cutout, record, recordGIF, recordFullscreen, recordWindow, pickColor, contrast, clipboard, library, shortcuts
+    case scrolling, scrollingUp, scrollingManual, quickAccess, application, element, ocr, cutout, record, recordGIF, recordFullscreen, recordWindow, pickColor, contrast, clipboard, library, lastCapture, shortcuts
 
     var title: String {
         switch self {
@@ -245,6 +247,7 @@ enum Action: String, CaseIterable {
         case .contrast: return L("Check Contrast")
         case .clipboard: return L("Open From Clipboard")
         case .library: return L("Open Library")
+        case .lastCapture: return L("Edit Last Capture")
         case .shortcuts: return L("Show Shortcuts")
         }
     }

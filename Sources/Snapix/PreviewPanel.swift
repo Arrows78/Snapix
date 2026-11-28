@@ -551,7 +551,11 @@ final class PreviewController: NSObject {
 
     @objc private func closeTapped() { dismiss() }
     @objc private func editTapped() { edit() }
-    @objc private func copyTapped() { Exporter.copy(shot.image, scale: shot.scale); cue(); scheduleClose() }
+    @objc private func copyTapped() {
+        Exporter.copy(shot.image, scale: shot.scale)
+        cue()
+        if Pref.bool("closeAfterCopy") { dismiss() } else { scheduleClose() }
+    }
     @objc private func saveTapped() { Exporter.save(shot.image, scale: shot.scale); cue(); scheduleClose() }
     private func cue() { if Pref.bool("quickAccessSounds") { NSSound(named: "Tink")?.play() } }
     @objc private func ocrTapped() { OCR.recognizeAndCopy(shot.image); scheduleClose() }

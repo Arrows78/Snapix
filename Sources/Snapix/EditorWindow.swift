@@ -683,7 +683,11 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
     @objc func redo(_ sender: Any?) { doc.redo() }
 
     @objc func copy(_ sender: Any?) {
-        if let img = flattened() { dirty = false; Exporter.copy(img, scale: doc.scale) }
+        if let img = flattened() {
+            dirty = false
+            Exporter.copy(img, scale: doc.scale)
+            if Pref.bool("closeAfterCopy") { window?.close() }
+        }
     }
 
     @objc func saveDocument(_ sender: Any?) {

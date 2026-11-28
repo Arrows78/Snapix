@@ -717,3 +717,11 @@
 "System" = "Système";
 "Light" = "Clair";
 "Dark" = "Sombre";
+
+"Edit Last Capture" = "Modifier la dernière capture";
+"No capture yet" = "Aucune capture pour l'instant";
+"In the editor" = "Dans l'éditeur";
+"Close after copying" = "Fermer après la copie";
+"⌘C in the editor or in a Quick Access card copies the image and closes it." = "⌘C dans l'éditeur ou sur une carte Accès rapide copie l'image et la ferme.";
+"Reopen the last capture" = "Rouvrir la dernière capture";
+"Opening Snapix again shows the last capture in the editor instead of the home window." = "Rouvrir Snapix affiche la dernière capture dans l'éditeur au lieu de la fenêtre d'accueil.";

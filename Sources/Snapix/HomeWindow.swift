@@ -26,6 +26,7 @@ extension Action {
         case .contrast: return "circle.lefthalf.filled"
         case .clipboard: return "doc.on.clipboard"
         case .library: return "photo.on.rectangle"
+        case .lastCapture: return "clock.arrow.circlepath"
         case .shortcuts: return "keyboard"
         }
     }

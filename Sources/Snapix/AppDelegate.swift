@@ -34,7 +34,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        if !flag { HomeWindow.show() }
+        if !flag {
+            if Pref.bool("reopenLastCapture"), editLastCapture(silent: true) { return true }
+            HomeWindow.show()
+        }
         return true
     }
 
@@ -92,7 +95,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let map: [String: Action] = [
             "area": .area, "fullscreen": .fullscreen, "window": .window, "active-window": .activeWindow, "delayed": .delayed,
             "repeat": .repeatArea, "scrolling": .scrolling, "scrolling-up": .scrollingUp, "scrolling-manual": .scrollingManual, "ocr": .ocr, "cutout": .cutout, "quick-access": .quickAccess, "element": .element, "application": .application, "record": .record, "record-gif": .recordGIF, "record-fullscreen": .recordFullscreen, "record-window": .recordWindow,
-            "pick-color": .pickColor, "contrast": .contrast, "clipboard": .clipboard, "library": .library, "shortcuts": .shortcuts,
+            "pick-color": .pickColor, "contrast": .contrast, "clipboard": .clipboard, "library": .library, "last-capture": .lastCapture, "shortcuts": .shortcuts,
         ]
         switch name {
         case "preferences": showPreferences(); return
@@ -150,6 +153,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         add(.clipboard)
         add(.library)
+        add(.lastCapture)
         addRecentCaptures(to: menu)
         add(.shortcuts)
         let open = NSMenuItem(title: L("Open Image…"), action: #selector(openFile), keyEquivalent: "")
@@ -260,6 +264,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: Orchestration
 
+    /// Opens the most recent capture of the history in the editor.
+    @discardableResult
+    private func editLastCapture(silent: Bool = false) -> Bool {
+        guard let url = History.items().first, let shot = History.shot(for: url) else {
+            if !silent { Toast.show(L("No capture yet"), symbol: "exclamationmark.triangle.fill") }
+            return false
+        }
+        EditorWindowController.open(shot)
+        return true
+    }
+
     func perform(_ action: Action, then override: [After]? = nil) {
         if [.record, .recordGIF, .recordFullscreen, .recordWindow].contains(action), Recorder.shared.isRecording {
             Task { await Recorder.shared.stop() }
@@ -271,6 +286,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case .contrast: ColorTools.contrastCheck(); return
         case .clipboard: EditorWindowController.openFromClipboard(); return
         case .library: LibraryWindow.show(); return
+        case .lastCapture: editLastCapture(); return
         case .shortcuts: ShortcutSheet.show(); return
         case .quickAccess: PreviewController.toggleRecent(); return
         default: break

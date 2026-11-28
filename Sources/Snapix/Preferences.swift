@@ -240,6 +240,8 @@ struct PreferencesView: View {
     @AppStorage("jpegQuality") private var quality = 0.9
     @AppStorage("downscale") private var downscale = false
     @AppStorage("escCopy") private var escCopy = true
+    @AppStorage("closeAfterCopy") private var closeAfterCopy = true
+    @AppStorage("reopenLastCapture") private var reopenLastCapture = true
     @AppStorage("escSave") private var escSave = false
     @AppStorage("colorFormat") private var colorFormat = "hex"
     @AppStorage("ocrRemoveBreaks") private var removeBreaks = false
@@ -459,6 +461,10 @@ struct PreferencesView: View {
             }
             Text("Hover a preview and press ⌘C to copy, ⌘S to save, ⌘E or Return to edit, ⌘P to pin, Delete to remove it, Esc to close.")
                 .font(.system(size: 11)).foregroundStyle(Color.primary.opacity(0.45))
+            Card(title: "In the editor") {
+                ToggleRow("Close after copying", "⌘C in the editor or in a Quick Access card copies the image and closes it.", isOn: $closeAfterCopy)
+                ToggleRow("Reopen the last capture", "Opening Snapix again shows the last capture in the editor instead of the home window.", isOn: $reopenLastCapture, last: true)
+            }
             Card(title: "When closing the editor with Esc") {
                 ToggleRow("Copy to clipboard", isOn: $escCopy)
                 ToggleRow("Save to folder", isOn: $escSave, last: true)
