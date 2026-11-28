@@ -4,6 +4,17 @@ All notable changes to Snapix are listed here, newest first. The file is generat
 from the commit messages (Conventional Commits) and the `v*` tags: do not edit it by hand. See
 `docs/RELEASING.md`. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.4.0] - 2026-11-28
+
+### Added
+
+- **editor**: Close after copying and reopen the last capture
+- **editor**: Simpler blur with a text-only option, steadier shortcuts and clicks
+
+### Fixed
+
+- **toast**: Show long messages in full instead of truncating them
+
 ## [1.3.0] - 2026-11-14
 
 ### Added
@@ -100,6 +111,7 @@ from the commit messages (Conventional Commits) and the `v*` tags: do not edit i
 
 - Initial release.
 
+[1.4.0]: https://github.com/Arrows78/Snapix/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/Arrows78/Snapix/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/Arrows78/Snapix/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Arrows78/Snapix/compare/v1.0.0...v1.1.0
