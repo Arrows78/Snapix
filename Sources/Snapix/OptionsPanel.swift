@@ -36,7 +36,11 @@ final class OptionsPanel: NSVisualEffectView {
     struct Option {
         var image: NSImage
         var tip: String
+        /// A switch that stays on or off next to the pick-one options.
+        var toggle = false
+        var on = false
     }
+    private var toggleTags: Set<Int> = []
 
     var onColor: ((NSColor) -> Void)?
     var onSlider: ((Double) -> Void)?
@@ -104,12 +108,14 @@ final class OptionsPanel: NSVisualEffectView {
     func configure(showColor: Bool, showSlider: Bool, options: [Option], selected: Int) {
         colorWell.isHidden = !showColor
         slider.isHidden = !showSlider
+        toggleTags.removeAll()
         optionStack.arrangedSubviews.forEach { optionStack.removeArrangedSubview($0); $0.removeFromSuperview() }
         for (i, o) in options.enumerated() {
             let b = IconButton(symbol: "circle", tip: o.tip, target: self, action: #selector(optionTapped(_:)), size: NSSize(width: 30, height: 24), pointSize: 13)
             b.image = o.image
             b.tag = i
-            b.isOn = i == selected
+            if o.toggle { toggleTags.insert(i) }
+            b.isOn = o.toggle ? o.on : i == selected
             optionStack.addArrangedSubview(b)
         }
         optionStack.isHidden = options.isEmpty
@@ -119,9 +125,10 @@ final class OptionsPanel: NSVisualEffectView {
 
     func setColor(_ c: NSColor) { colorWell.color = c }
     func setSlider(_ v: Double) { slider.doubleValue = v }
+    func setSliderTip(_ s: String) { slider.toolTip = s }
 
     func select(_ index: Int) {
-        for case let b as IconButton in optionStack.arrangedSubviews { b.isOn = b.tag == index }
+        for case let b as IconButton in optionStack.arrangedSubviews where !toggleTags.contains(b.tag) { b.isOn = b.tag == index }
     }
 
     @objc private func toggleCollapse() {
@@ -133,7 +140,10 @@ final class OptionsPanel: NSVisualEffectView {
 
     @objc private func colorChanged() { onColor?(colorWell.color) }
     @objc private func sliderChanged() { onSlider?(slider.doubleValue) }
-    @objc private func optionTapped(_ s: NSButton) { select(s.tag); onOption?(s.tag) }
+    @objc private func optionTapped(_ s: NSButton) {
+        if toggleTags.contains(s.tag), let b = s as? IconButton { b.isOn.toggle() } else { select(s.tag) }
+        onOption?(s.tag)
+    }
 }
 
 /// Dark checkerboard behind the image, like transparent areas in most editors. Fills the whole workspace.

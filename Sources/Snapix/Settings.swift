@@ -73,6 +73,7 @@ enum Pref {
         "downscale": false,
         "escCopy": true,
         "closeAfterCopy": true,
+        "areaAfter": "same",
         "reopenLastCapture": true,
         "escSave": false,
         "colorFormat": "hex",
@@ -290,6 +291,17 @@ enum After: String {
         if Pref.bool("afterEdit") { out.append(.edit) }
         if Pref.bool("afterPin") { out.append(.pin) }
         if Pref.bool("afterPreview") { out.append(.preview) }
+        return out
+    }
+
+    /// Actions for an area capture: the general ones, with the editor or the preview forced when the user asked for it.
+    static func forArea() -> [After] {
+        var out = fromPreferences()
+        switch Pref.string("areaAfter") {
+        case "editor": out.removeAll { $0 == .preview }; if !out.contains(.edit) { out.append(.edit) }
+        case "preview": out.removeAll { $0 == .edit }; if !out.contains(.preview) { out.append(.preview) }
+        default: break
+        }
         return out
     }
 }

@@ -97,6 +97,35 @@ enum Redaction {
             || s.range(of: #"^\d+\.\d+$"#, options: .regularExpression) != nil
     }
 
+    /// Pixel boxes (top-left origin) of every word of text found inside `region` of the image.
+    static func wordBoxes(in image: CGImage, region: CGRect, completion: @escaping ([CGRect]) -> Void) {
+        let bounds = CGRect(x: 0, y: 0, width: image.width, height: image.height)
+        let r = region.integral.intersection(bounds)
+        guard r.width >= 4, r.height >= 4, let crop = image.cropping(to: r) else { completion([]); return }
+        DispatchQueue.global(qos: .userInitiated).async {
+            let req = VNRecognizeTextRequest()
+            req.recognitionLevel = .accurate
+            req.usesLanguageCorrection = false
+            try? VNImageRequestHandler(cgImage: crop, options: [:]).perform([req])
+            let w = CGFloat(crop.width), h = CGFloat(crop.height)
+            var boxes: [CGRect] = []
+            for obs in req.results ?? [] {
+                guard let cand = obs.topCandidates(1).first else { continue }
+                let s = cand.string
+                var start = s.startIndex
+                while start < s.endIndex {
+                    guard let word = s[start...].firstIndex(where: { !$0.isWhitespace }) else { break }
+                    let end = s[word...].firstIndex(where: { $0.isWhitespace }) ?? s.endIndex
+                    if let b = try? cand.boundingBox(for: word..<end)?.boundingBox {
+                        boxes.append(CGRect(x: r.minX + b.minX * w, y: r.minY + (1 - b.maxY) * h, width: b.width * w, height: b.height * h))
+                    }
+                    start = end
+                }
+            }
+            DispatchQueue.main.async { completion(boxes) }
+        }
+    }
+
     /// Pixel boxes (top-left origin) of every sensitive piece of text in the image.
     static func findBoxes(in image: CGImage, completion: @escaping ([CGRect]) -> Void) {
         DispatchQueue.global(qos: .userInitiated).async {

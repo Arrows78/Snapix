@@ -241,6 +241,7 @@ struct PreferencesView: View {
     @AppStorage("downscale") private var downscale = false
     @AppStorage("escCopy") private var escCopy = true
     @AppStorage("closeAfterCopy") private var closeAfterCopy = true
+    @AppStorage("areaAfter") private var areaAfter = "same"
     @AppStorage("reopenLastCapture") private var reopenLastCapture = true
     @AppStorage("escSave") private var escSave = false
     @AppStorage("colorFormat") private var colorFormat = "hex"
@@ -414,12 +415,17 @@ struct PreferencesView: View {
                 if afterPreview {
                     Row(title: "Close the preview", last: false) {
                         Picker("", selection: $previewClosing) {
-                            Text("After 4 seconds").tag("4"); Text("After 8 seconds").tag("8"); Text("After 15 seconds").tag("15"); Text("Never").tag("never")
+                            Text("After 4 seconds").tag("4"); Text("After 8 seconds").tag("8"); Text("After 15 seconds").tag("15"); Text("When I click elsewhere").tag("click"); Text("Never").tag("never")
                         }.labelsHidden().frame(width: 160)
                     }
                 }
                 ToggleRow("Show in editor", isOn: $afterEdit)
-                ToggleRow("Pin to screen", isOn: $afterPin, last: true)
+                ToggleRow("Pin to screen", isOn: $afterPin)
+                Row(title: "After an area capture", last: true) {
+                    Picker("", selection: $areaAfter) {
+                        Text("Same as other captures").tag("same"); Text("Open in the editor").tag("editor"); Text("Show the preview").tag("preview")
+                    }.labelsHidden().frame(width: 190)
+                }
             }
             Card(title: "Quick Access") {
                 Row(title: "Position") {

@@ -725,3 +725,14 @@
 "⌘C in the editor or in a Quick Access card copies the image and closes it." = "⌘C dans l'éditeur ou sur une carte Accès rapide copie l'image et la ferme.";
 "Reopen the last capture" = "Rouvrir la dernière capture";
 "Opening Snapix again shows the last capture in the editor instead of the home window." = "Rouvrir Snapix affiche la dernière capture dans l'éditeur au lieu de la fenêtre d'accueil.";
+"When I click elsewhere" = "Quand je clique ailleurs";
+"After an area capture" = "Après une capture de zone";
+"Same as other captures" = "Comme les autres captures";
+"Open in the editor" = "Ouvrir dans l'éditeur";
+"Show the preview" = "Afficher l'aperçu";
+
+
+
+"Blur strength" = "Intensité du flou";
+"No text found in the selection" = "Aucun texte trouvé dans la sélection";
+"Text only" = "Texte seulement";

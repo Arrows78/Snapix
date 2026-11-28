@@ -450,30 +450,62 @@ enum Renderer {
         let r = a.rect.integral.intersection(bounds)
         guard r.width >= 1, r.height >= 1 else { return }
 
-        if a.blur == .erase {
-            ctx.setFillColor(edgeColor(image, around: r).cgColor)
-            ctx.fill(r)
+        if a.blur.textOnly {
+            // Only the words found in the box are hidden. While they are being recognised, a dashed outline shows the area.
+            guard let words = a.textBoxes else {
+                ctx.saveGState()
+                ctx.setStrokeColor(NSColor.controlAccentColor.cgColor)
+                ctx.setLineWidth(1.5)
+                ctx.setLineDash(phase: 0, lengths: [5, 4])
+                ctx.stroke(r)
+                ctx.restoreGState()
+                return
+            }
+            for box in words {
+                let t = box.insetBy(dx: -2, dy: -1).intersection(r).integral
+                if t.width >= 1, t.height >= 1 { drawBlurRegion(a, mode: a.blur.base, image: image, rect: t, in: ctx) }
+            }
             return
         }
-        if let patch = blurPatch(a, image: image, rect: r) { ctx.drawFlipped(patch, in: r) }
+        drawBlurRegion(a, mode: a.blur, image: image, rect: r, in: ctx)
     }
 
-    private static func blurPatch(_ a: Annotation, image: CGImage, rect r: CGRect) -> CGImage? {
+    private static func drawBlurRegion(_ a: Annotation, mode: BlurMode, image: CGImage, rect r: CGRect, in ctx: CGContext) {
+        // A soft rounded shape reads as a deliberate redaction; sharp rectangles look like a rendering glitch.
+        let radius = min(10, min(r.width, r.height) / 4)
+        let shape = CGPath(roundedRect: r, cornerWidth: radius, cornerHeight: radius, transform: nil)
+        if mode == .erase {
+            ctx.setFillColor(edgeColor(image, around: r).cgColor)
+            ctx.addPath(shape)
+            ctx.fillPath()
+            return
+        }
+        if let patch = blurPatch(a, mode: mode, image: image, rect: r) {
+            ctx.saveGState()
+            ctx.addPath(shape)
+            ctx.clip()
+            ctx.interpolationQuality = .high
+            ctx.drawFlipped(patch, in: r)
+            ctx.restoreGState()
+        }
+    }
+
+    private static func blurPatch(_ a: Annotation, mode: BlurMode, image: CGImage, rect r: CGRect) -> CGImage? {
         let owner = Unmanaged.passUnretained(image).toOpaque()
         if owner != blurCacheOwner { blurCache.removeAll(); blurCacheOwner = owner }
-        let key = "\(r.debugDescription)-\(a.blur.rawValue)-\(a.width)"
+        let key = "\(r.debugDescription)-\(mode.rawValue)-\(a.width)"
         if let hit = blurCache[key] { return hit }
 
         let ci = CIImage(cgImage: image)
         let ciRect = CGRect(x: r.minX, y: CGFloat(image.height) - r.maxY, width: r.width, height: r.height)
         let src = ci.clampedToExtent()
         let out: CIImage
-        if a.blur == .pixelate {
+        if mode == .pixelate {
             out = src.applyingFilter("CIPixellate", parameters: [
                 kCIInputScaleKey: max(4, a.width),
                 kCIInputCenterKey: CIVector(x: ciRect.minX, y: ciRect.minY),
             ]).cropped(to: ciRect)
-        } else if a.blur == .hexagonal {
+        } else if mode == .hexagonal {
             out = src.applyingFilter("CIHexagonalPixellate", parameters: [
                 kCIInputScaleKey: max(5, a.width * 1.2),
                 kCIInputCenterKey: CIVector(x: ciRect.minX, y: ciRect.minY),

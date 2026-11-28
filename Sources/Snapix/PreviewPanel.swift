@@ -147,6 +147,7 @@ final class PreviewController: NSObject {
     private let anchorPoint: CGPoint?
     private let height: CGFloat
     private var closeWork: DispatchWorkItem?
+    private var clickMonitor: Any?
     /// True while the card's editor is open and the card is tucked away.
     private var hidden = false
     /// Extra horizontal travel when a swipe dismissed the card, so it leaves in the swipe direction.
@@ -372,14 +373,24 @@ final class PreviewController: NSObject {
         closeWork?.cancel()
         guard !persistent else { return }
         let setting = Pref.string("previewClosing")
+        if setting == "click" { watchOutsideClicks(); return }
         guard setting != "never", let secs = Double(setting) else { return }
         let work = DispatchWorkItem { [weak self] in self?.dismiss() }
         closeWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + secs, execute: work)
     }
 
+    /// "Close on a click elsewhere": any mouse press in another app dismisses the card (clicks on the card never reach this monitor).
+    private func watchOutsideClicks() {
+        guard clickMonitor == nil else { return }
+        clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+            DispatchQueue.main.async { self?.dismiss() }
+        }
+    }
+
     private func dismiss() {
         closeWork?.cancel()
+        if let m = clickMonitor { NSEvent.removeMonitor(m); clickMonitor = nil }
         guard Self.open.contains(where: { $0 === self }) else { return }
         Self.open.removeAll { $0 === self }
         let vf = screen.visibleFrame

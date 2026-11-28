@@ -6,9 +6,12 @@ final class CanvasView: NSView, NSTextFieldDelegate {
 
     var tool: Tool = .arrow { didSet { toolDidChange(oldValue) } }
     var color: NSColor = .systemRed { didSet { applyToSelection { $0.color = color } } }
-    var lineWidth: CGFloat = 4 { didSet { applyToSelection { $0.width = lineWidth } } }
+    var lineWidth: CGFloat = 4 { didSet { applyToSelection { $0.width = $0.tool == .blur ? Self.blurWidth(forSlider: lineWidth) : lineWidth } } }
+    /// The blur slider (1-30) as the strength stored on the shape: the same scale for new and selected blurs.
+    static func blurWidth(forSlider v: CGFloat) -> CGFloat { max(6, v * 2.5) }
+    static func blurSlider(forWidth w: CGFloat) -> CGFloat { max(1, min(30, w / 2.5)) }
     var arrowStyle = 0 { didSet { applyToSelection { $0.style = arrowStyle } } }
-    var blurMode: BlurMode = .pixelate { didSet { applyToSelection { $0.blur = blurMode } } }
+    var blurMode: BlurMode = .gaussian { didSet { applyToSelection { $0.blur = blurMode }; if blurMode.textOnly, let id = selectedID { detectText(for: id) } } }
     var filled = false { didSet { applyToSelection { $0.filled = filled } } }
     /// Width / height the crop box is held to (nil = free).
     var cropRatio: CGFloat? { didSet { if let r = cropRect { cropRect = CropGeometry.refit(r, ratio: cropRatio, bounds: imageBounds); needsDisplay = true } } }
@@ -38,6 +41,8 @@ final class CanvasView: NSView, NSTextFieldDelegate {
 
     override var isFlipped: Bool { true }
     override var acceptsFirstResponder: Bool { true }
+    /// The click that brings the editor to the front must also act, not just focus the window.
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
     init(doc: Document) {
         self.doc = doc
@@ -216,7 +221,14 @@ final class CanvasView: NSView, NSTextFieldDelegate {
         case .select: beginSelectDrag(at: p, event: event)
         case .crop: beginCrop(at: p)
         case .overlay: if doc.state.overlay != nil { drag = .overlay(p) }
-        case .text: beginTextEdit(id: nil, at: p)
+        case .text:
+            // Clicking a text that already exists edits it instead of stacking a new one on top.
+            if let hit = doc.state.annotations.last(where: { $0.tool == .text && $0.hitTest(p, tolerance: 6 / magnification) }) {
+                selectedID = hit.id
+                beginTextEdit(id: hit.id, at: hit.p1)
+            } else {
+                beginTextEdit(id: nil, at: p)
+            }
         case .counter:
             var a = newAnnotation(tool: .counter, at: p)
             a.number = doc.nextCounter
@@ -227,7 +239,7 @@ final class CanvasView: NSView, NSTextFieldDelegate {
         default:
             // Right after drawing, the new shape stays selected: grab its handles to adjust it before starting another.
             if let sel = selectedAnnotation,
-               let n = handles(for: sel).firstIndex(where: { hypot($0.x - p.x, $0.y - p.y) <= 7 / magnification }) {
+               let n = handles(for: sel).firstIndex(where: { hypot($0.x - p.x, $0.y - p.y) <= 9 / magnification }) {
                 drag = .handle(sel.id, n + 1)
                 return
             }
@@ -253,7 +265,7 @@ final class CanvasView: NSView, NSTextFieldDelegate {
             if color == .systemRed { a.color = NSColor(hex: 0xFFC200) }
             a.width = max(lineWidth * 4, 18)
         case .blur:
-            a.width = max(6, lineWidth * 2.5)
+            a.width = Self.blurWidth(forSlider: lineWidth)
         default: break
         }
         return a
@@ -317,8 +329,22 @@ final class CanvasView: NSView, NSTextFieldDelegate {
         needsDisplay = true
     }
 
+    /// Finds the words inside a "text only" blur box so that only they get hidden.
+    func detectText(for id: UUID) {
+        guard let i = index(of: id), doc.state.annotations[i].tool == .blur, doc.state.annotations[i].blur.textOnly else { return }
+        let region = doc.state.annotations[i].rect
+        doc.state.annotations[i].textBoxes = nil
+        Redaction.wordBoxes(in: doc.state.image, region: region) { [weak self] boxes in
+            guard let self, let j = self.index(of: id), self.doc.state.annotations[j].rect == region else { return }
+            self.doc.state.annotations[j].textBoxes = boxes
+            if boxes.isEmpty { Toast.show(L("No text found in the selection"), duration: 1.6, symbol: "exclamationmark.triangle.fill") }
+            self.needsDisplay = true
+        }
+    }
+
     override func mouseUp(with event: NSEvent) {
         defer { drag = nil; needsDisplay = true }
+        if case let .handle(id, _)? = drag { detectText(for: id) }
         guard case let .create(id)? = drag, let i = index(of: id) else { return }
         let a = doc.state.annotations[i]
         let degenerate: Bool
@@ -332,13 +358,14 @@ final class CanvasView: NSView, NSTextFieldDelegate {
         } else {
             selectedID = id
             if a.tool == .highlighter { onHighlightFinished?(a) }
+            if a.tool == .blur, a.blur.textOnly { detectText(for: id) }
         }
     }
 
     // MARK: Select tool
 
     private func beginSelectDrag(at p: CGPoint, event: NSEvent) {
-        let tol = 6 / magnification
+        let tol = 8 / magnification
         if let a = selectedAnnotation {
             for (n, h) in handles(for: a).enumerated() where hypot(h.x - p.x, h.y - p.y) <= tol * 1.6 {
                 drag = .handle(a.id, n + 1)
@@ -492,6 +519,15 @@ final class CanvasView: NSView, NSTextFieldDelegate {
     }
 
     // MARK: Keyboard
+
+    /// True for the plain keys the canvas reacts to on its own (tools, backdrop, Esc, Delete), so the editor window can
+    /// route them here when a button or the sidebar has the focus.
+    func isEditorShortcut(_ event: NSEvent) -> Bool {
+        guard event.modifierFlags.intersection([.command, .control, .option]).isEmpty else { return false }
+        if event.keyCode == 53 || event.keyCode == 51 || event.keyCode == 117 { return true }
+        let chars = (event.charactersIgnoringModifiers ?? "").lowercased()
+        return chars == "k" || Tool.allCases.contains { $0.key == chars }
+    }
 
     override func keyDown(with event: NSEvent) {
         let mods = event.modifierFlags.intersection([.command, .control, .option])

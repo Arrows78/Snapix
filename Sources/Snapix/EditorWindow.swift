@@ -48,6 +48,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
     private var lastCursorColor: NSColor?
     /// True when the image changed since it was last copied, saved, pinned or uploaded.
     private var dirty = false
+    private var keyMonitor: Any?
     private var backdropPopover: NSPopover?
     private var backdropModel: BackdropModel?
     private let sidebarModel = SidebarModel()
@@ -131,6 +132,14 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
         canvas.onCopyColor = { [weak self] in self?.copyCursorColor() }
         canvas.onHighlightFinished = { [weak self] a in self?.snapHighlight(a) }
         canvas.color = NSColor(hex: 0xFF3B30)
+        // Tool keys keep working after a click on a button or the sidebar moved the focus away from the canvas.
+        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard let self, let w = self.window, event.window === w, w.attachedSheet == nil, w.firstResponder !== self.canvas,
+                  !(w.firstResponder is NSText), self.canvas.isEditorShortcut(event) else { return event }
+            w.makeFirstResponder(self.canvas)
+            self.canvas.keyDown(with: event)
+            return nil
+        }
         buildUI(in: w, size: shot)
         selectTool(Pref.bool("rememberTool") ? Tool(rawValue: Pref.string("lastTool")) ?? .arrow : Tool(rawValue: Pref.string("defaultTool")) ?? .arrow)
         refreshTitle()
@@ -386,7 +395,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
               let p = (StylePreset.builtIn + StylePreset.saved()).first(where: { $0.name == name }) else { return }
         canvas.arrowStyle = p.arrowStyle
         canvas.filled = p.filled
-        canvas.blurMode = BlurMode(rawValue: p.blur) ?? .pixelate
+        canvas.blurMode = (BlurMode(rawValue: p.blur) ?? .gaussian).offeredEquivalent
         canvas.color = p.color
         canvas.lineWidth = p.width
         canvas.fontSize = max(12, p.width * 6 + 8)
@@ -537,7 +546,8 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
         guard let a else { refreshOptions(for: canvas.tool); return }
         refreshOptions(for: a.tool, from: a)
         options.setColor(a.color)
-        options.setSlider(Double(a.width))
+        options.setSlider(Double(a.tool == .blur ? CanvasView.blurSlider(forWidth: a.width) : a.width))
+        options.setSliderTip(a.tool == .blur ? L("Blur strength") : L("Size / thickness"))
     }
 
     // MARK: Tool / option controls
@@ -552,6 +562,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
         if t != .select { applyStoredStyle(for: t) }
         highlightTool(t)
         refreshOptions(for: t)
+        options.setSliderTip(t == .blur ? L("Blur strength") : (t == .overlay ? L("Opacity") : L("Size / thickness")))
         if t == .overlay { options.setSlider(Double((doc.state.overlay?.opacity ?? 0.5) * 30)) }
         window?.makeFirstResponder(canvas)
     }
@@ -570,9 +581,11 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
             }
             selected = a?.style ?? canvas.arrowStyle
         case .blur:
-            let icons = ["square.grid.3x3.fill", "drop.fill", "eraser.fill", "hexagon.fill"]
-            opts = BlurMode.allCases.map { OptionsPanel.Option(image: symbol(icons[$0.rawValue]), tip: $0.title) }
-            selected = (a?.blur ?? canvas.blurMode).rawValue
+            let icons = ["drop.fill", "eraser.fill"]
+            let mode = a?.blur ?? canvas.blurMode
+            opts = BlurMode.offered.enumerated().map { OptionsPanel.Option(image: symbol(icons[$0.offset]), tip: $0.element.title) }
+            opts.append(OptionsPanel.Option(image: symbol("text.viewfinder"), tip: L("Text only"), toggle: true, on: mode.textOnly))
+            selected = mode.family
         case .rect, .oval:
             opts = [OptionsPanel.Option(image: symbol("square"), tip: L("Outline")), OptionsPanel.Option(image: symbol("square.fill"), tip: L("Filled")),
                     OptionsPanel.Option(image: symbol("square.dashed"), tip: L("Dashed")),
@@ -615,7 +628,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
         canvas.filled = s.filled
         canvas.dashed = s.dashed
         canvas.dotted = s.dotted
-        canvas.blurMode = BlurMode(rawValue: s.blur) ?? .pixelate
+        canvas.blurMode = (BlurMode(rawValue: s.blur) ?? .gaussian).offeredEquivalent
         canvas.color = NSColor(hex: s.hex)
         canvas.lineWidth = s.width
         canvas.fontSize = max(12, s.width * 6 + 8)
@@ -637,7 +650,10 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
     private func optionPicked(_ i: Int) {
         switch canvas.selectedAnnotation?.tool ?? canvas.tool {
         case .arrow: canvas.arrowStyle = i
-        case .blur: canvas.blurMode = BlurMode(rawValue: i) ?? .pixelate
+        case .blur:
+            let current = canvas.selectedAnnotation?.blur ?? canvas.blurMode
+            let textOnly = i == BlurMode.offered.count ? !current.textOnly : current.textOnly
+            canvas.blurMode = BlurMode.make(family: i == BlurMode.offered.count ? current.family : i, textOnly: textOnly)
         case .rect, .oval: canvas.dashed = i == 2; canvas.dotted = i == 3; canvas.filled = i == 1
         case .line: canvas.dashed = i == 1; canvas.dotted = i == 2
         case .crop: canvas.cropRatio = CropGeometry.ratios[i].value
@@ -1067,6 +1083,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
 
     func windowWillClose(_ notification: Notification) {
         canvas.commitText()
+        if let m = keyMonitor { NSEvent.removeMonitor(m); keyMonitor = nil }
         EditorWindowController.open.removeAll { $0 === self }
         onClose?()
         onClose = nil

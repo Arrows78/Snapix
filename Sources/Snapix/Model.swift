@@ -77,7 +77,38 @@ enum Tool: String, CaseIterable {
 
 enum BlurMode: Int, CaseIterable {
     case pixelate, gaussian, erase, hexagonal
-    var title: String { L(["Pixelate", "Gaussian blur", "Erase", "Hexagonal pixelation"][rawValue]) }
+    /// The same effects, limited to the text found inside the box.
+    case pixelateText, gaussianText, eraseText
+    var title: String { L(["Pixelate", "Gaussian blur", "Erase", "Hexagonal pixelation", "Pixelate text only", "Blur text only", "Erase text only"][rawValue]) }
+
+    var textOnly: Bool { rawValue >= BlurMode.pixelateText.rawValue }
+
+    /// The two modes offered in the editor, as in Shottr: blur and erase (each can be limited to text). Pixelation modes are no longer offered but still draw in older documents.
+    static let offered: [BlurMode] = [.gaussian, .erase]
+    /// Position of this mode among the offered ones (the old pixelation modes read as blur).
+    var family: Int { Self.offered.firstIndex(of: base) ?? 0 }
+    /// The mode of that family, limited to text or not.
+    static func make(family: Int, textOnly: Bool) -> BlurMode {
+        let mode = offered[max(0, min(offered.count - 1, family))]
+        guard textOnly else { return mode }
+        switch mode {
+        case .gaussian: return .gaussianText
+        case .erase: return .eraseText
+        default: return .gaussianText
+        }
+    }
+
+    /// This mode if the editor still offers it, otherwise its closest offered one (used when restoring a saved tool style).
+    var offeredEquivalent: BlurMode { Self.make(family: family, textOnly: textOnly) }
+    /// The effect applied, whether to the whole box or to its text.
+    var base: BlurMode {
+        switch self {
+        case .pixelateText: return .pixelate
+        case .gaussianText: return .gaussian
+        case .eraseText: return .erase
+        default: return self
+        }
+    }
 }
 
 struct Annotation: Identifiable {
@@ -96,6 +127,8 @@ struct Annotation: Identifiable {
     var dotted = false
     var style = 0
     var blur: BlurMode = .pixelate
+    /// For the "text only" blur modes: the words found in the box (image pixels, top-left origin). nil until recognised.
+    var textBoxes: [CGRect]?
     /// Quadratic Bézier control point: bends arrows and lines (nil = straight).
     var ctrl: CGPoint?
 
@@ -149,6 +182,7 @@ struct Annotation: Identifiable {
         p2.x += d.width; p2.y += d.height
         if let c = ctrl { ctrl = CGPoint(x: c.x + d.width, y: c.y + d.height) }
         points = points.map { CGPoint(x: $0.x + d.width, y: $0.y + d.height) }
+        textBoxes = textBoxes?.map { $0.offsetBy(dx: d.width, dy: d.height) }
     }
 
     func hitTest(_ p: CGPoint, tolerance t: CGFloat) -> Bool {

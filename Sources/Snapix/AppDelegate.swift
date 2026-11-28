@@ -298,7 +298,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             defer { busy = false }
             do {
                 switch action {
-                case .area: if let s = try await Capture.area() { deliver(s, override) }
+                case .area: if let s = try await Capture.area() { deliver(s, override ?? After.forArea()) }
                 case .fullscreen: deliver(try await Capture.fullscreen(), override)
                 case .window: if let s = try await Capture.interactiveWindow() { deliver(s, override) }
                 case .activeWindow: deliver(try await Capture.activeWindow(), override)

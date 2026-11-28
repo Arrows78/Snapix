@@ -540,6 +540,76 @@ enum SelfTest {
             check(PixelBuffer(v)?.color(x: 5, y: 110)?.hexValue == PixelBuffer(colB)?.color(x: 5, y: 10)?.hexValue, "combine puts second image below")
         }
 
+        // Blur: whole-box and text-only modes really change the pixels they cover.
+        do {
+            let w = 600, h = 200
+            let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: Renderer.sRGB, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+            ctx.setFillColor(CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1)); ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
+            ("Confidential report 2026" as NSString).draw(at: CGPoint(x: 20, y: 80), withAttributes: [.font: NSFont.systemFont(ofSize: 40, weight: .bold), .foregroundColor: NSColor.black])
+            NSGraphicsContext.restoreGraphicsState()
+            let base = ctx.makeImage()!
+            func differs(_ a: CGImage, _ b: CGImage) -> Int {
+                guard let pa = PixelBuffer(a), let pb = PixelBuffer(b) else { return -1 }
+                var n = 0
+                for y in stride(from: 0, to: h, by: 2) { for x in stride(from: 0, to: w, by: 2) where pa.color(x: x, y: y)?.hexValue != pb.color(x: x, y: y)?.hexValue { n += 1 } }
+                return n
+            }
+            for mode in [BlurMode.pixelate, .gaussian, .hexagonal, .erase] { // hexagonal is no longer offered but old documents still draw it
+                var a = Annotation(tool: .blur, p1: CGPoint(x: 10, y: 40), p2: CGPoint(x: 590, y: 160), color: .black, width: 15)
+                a.blur = mode
+                var st = DocState(image: base, annotations: [a]); st.backdrop.enabled = false
+                let out = Renderer.render(st)
+                check(out != nil && differs(base, out!) > 50, "blur \(mode) changes the image (\(out.map { differs(base, $0) } ?? -1) samples)")
+            }
+            var boxes: [CGRect] = []
+            var done = false
+            Redaction.wordBoxes(in: base, region: CGRect(x: 10, y: 40, width: 580, height: 120)) { boxes = $0; done = true }
+            let deadline = Date().addingTimeInterval(20)
+            while !done && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
+            check(!boxes.isEmpty, "text-only blur finds words (\(boxes.count) boxes)")
+            var t = Annotation(tool: .blur, p1: CGPoint(x: 10, y: 40), p2: CGPoint(x: 590, y: 160), color: .black, width: 15)
+            t.blur = .pixelateText
+            t.textBoxes = boxes
+            var st = DocState(image: base, annotations: [t]); st.backdrop.enabled = false
+            let out = Renderer.render(st)
+            check(out != nil && differs(base, out!) > 50, "text-only blur changes the image (\(out.map { differs(base, $0) } ?? -1) samples)")
+        }
+
+        // Blur drawn with the mouse in a real canvas, in every mode.
+        do {
+            let w = 600, h = 200
+            let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: Renderer.sRGB, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+            ctx.setFillColor(CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1)); ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
+            ("Confidential report 2026" as NSString).draw(at: CGPoint(x: 20, y: 80), withAttributes: [.font: NSFont.systemFont(ofSize: 40, weight: .bold), .foregroundColor: NSColor.black])
+            NSGraphicsContext.restoreGraphicsState()
+            for mode in BlurMode.allCases {
+                let doc = Document(image: ctx.makeImage()!, scale: 1)
+                let canvas = CanvasView(doc: doc)
+                let win = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 600, height: 200), styleMask: [.titled], backing: .buffered, defer: false)
+                win.contentView = canvas
+                canvas.tool = .blur
+                canvas.blurMode = mode
+                func ev(_ t: NSEvent.EventType, _ x: CGFloat, _ y: CGFloat) -> NSEvent {
+                    NSEvent.mouseEvent(with: t, location: CGPoint(x: x, y: 200 - y), modifierFlags: [], timestamp: 0, windowNumber: win.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!
+                }
+                canvas.mouseDown(with: ev(.leftMouseDown, 10, 40))
+                canvas.mouseDragged(with: ev(.leftMouseDragged, 300, 100))
+                canvas.mouseDragged(with: ev(.leftMouseDragged, 590, 160))
+                canvas.mouseUp(with: ev(.leftMouseUp, 590, 160))
+                let n = doc.state.annotations.count
+                check(n == 1, "blur \(mode): mouse draw creates one shape (\(n))")
+                if mode.textOnly {
+                    let deadline = Date().addingTimeInterval(20)
+                    while (doc.state.annotations.first?.textBoxes == nil) && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
+                    check(!(doc.state.annotations.first?.textBoxes ?? []).isEmpty, "blur \(mode): words found after mouse draw (\(doc.state.annotations.first?.textBoxes?.count ?? -1))")
+                }
+            }
+        }
+
         // Sensitive-data detection.
         func hits(_ t: String) -> [String] { Redaction.ranges(in: t).map { String(t[$0]) } }
         check(hits("write to jane.doe@example.com now") == ["jane.doe@example.com"], "redaction: email")
