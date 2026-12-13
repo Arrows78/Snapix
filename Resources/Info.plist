@@ -12,7 +12,7 @@
 	<key>CFBundleExecutable</key>
 	<string>Snapix</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.labs.snapix</string>
+	<string>dev.labs.snapix</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleName</key>

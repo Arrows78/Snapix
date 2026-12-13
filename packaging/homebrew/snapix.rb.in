@@ -19,7 +19,7 @@ cask "snapix" do
   # Your own files are never removed.
   zap trash: [
     "~/Library/Application Support/Snapix",
-    "~/Library/Preferences/com.labs.snapix.plist",
+    "~/Library/Preferences/dev.labs.snapix.plist",
   ]
 
   caveats <<~EOS

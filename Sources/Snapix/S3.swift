@@ -161,7 +161,7 @@ struct S3Config: Equatable {
 
 /// Minimal generic-password Keychain access for secrets that must not sit in preferences.
 enum Keychain {
-    private static let service = "com.labs.snapix"
+    private static let service = "dev.labs.snapix"
 
     static func get(_ account: String) -> String? {
         let q: [CFString: Any] = [kSecClass: kSecClassGenericPassword, kSecAttrService: service, kSecAttrAccount: account, kSecReturnData: true, kSecMatchLimit: kSecMatchLimitOne]
