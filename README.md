@@ -16,13 +16,14 @@
 [![macOS](https://img.shields.io/badge/macOS-14%2B-000000?style=for-the-badge&logo=apple&logoColor=D9E0EE)](https://www.apple.com/macos/)
 [![SwiftUI](https://img.shields.io/badge/SwiftUI-AppKit-0D96F6?style=for-the-badge&logo=swift&logoColor=D9E0EE)](https://developer.apple.com/xcode/swiftui/)
 [![CI](https://img.shields.io/github/actions/workflow/status/Arrows78/Snapix/ci.yml?branch=main&style=for-the-badge&label=CI&logo=githubactions&logoColor=D9E0EE)](https://github.com/Arrows78/Snapix/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-CBA6F7?style=for-the-badge&logo=opensourceinitiative&logoColor=D9E0EE)](LICENSE)
 
 </div>
 
 **Snapix** captures your screen, lets you annotate and polish the result, and reads the text out of it. It lives in the menu bar and answers to global hotkeys: area, window, fullscreen and scrolling captures, an editor with arrows, blur, spotlight, counters and a backdrop, OCR and QR codes, a colour picker and a contrast checker, pinned screenshots and a library of everything you captured.
 
 > [!NOTE]
-> Snapix runs entirely on your Mac: no account, no analytics. The only network calls are the optional upload to an HTTP endpoint or S3 bucket **you** configure, the optional *Custom server* text recognition (it receives the captured image, only if you switch the engine to it) and the update check, which asks GitHub for the latest release when you click *Check for Updates* (or once a day at launch, if you turn that on).
+> Snapix runs entirely on your Mac: no account, no analytics. The only network calls are the optional upload to an HTTP endpoint or S3 bucket **you** configure, the optional *Custom server* text recognition (it receives the captured image, only if you switch the engine to it) and the update check, which asks GitHub for the latest release when you click *Check for updates* (or once a day at launch, if you turn that on).
 
 ## ✨ Features
 
@@ -84,13 +85,13 @@ The highlights below; the full list is in [`docs/FEATURES.md`](docs/FEATURES.md)
 | `⇧⌘9` | Scrolling capture |
 | `⇧⌘0` | Delayed screenshot |
 
-Every other action (active window, application, interface element, repeat last area, upward and manual scrolling, recording, colour picker, contrast checker, open from clipboard, Library, edit last capture…) has no default shortcut: assign one in **Preferences › Shortcuts**, or call it from the URL scheme below. Turn off the macOS screenshot shortcuts in **System Settings › Keyboard › Keyboard Shortcuts › Screenshots** if they clash.
+Every other action (active window, application, interface element, repeat last area, upward and manual scrolling, recording, colour picker, contrast checker, open from clipboard, Library, edit last capture…) has no default shortcut: assign one in **Settings › Shortcuts**, or call it from the URL scheme below. Turn off the macOS screenshot shortcuts in **System Settings › Keyboard › Keyboard Shortcuts › Screenshots** if they clash.
 
 ### 🔗 URL scheme
 
 `snapix://` followed by one of: `area`, `fullscreen`, `window`, `active-window`, `application`, `element`, `delayed`, `repeat`, `scrolling`, `scrolling-up`, `scrolling-manual`, `record`, `record-fullscreen`, `record-window`, `record-gif`, `ocr`, `cutout`, `pick-color`, `contrast`, `clipboard`, `last-capture`, `quick-access`, `library`, `shortcuts`, `preferences`, `home`.
 
-Capture actions accept an optional `?then=copy,save,edit,pin`. Links can be switched off in Preferences.
+Capture actions accept an optional `?then=copy,save,edit,pin`. Links can be switched off in Settings.
 
 ```bash
 open "snapix://area?then=copy"
@@ -213,11 +214,11 @@ Snapix/
 
 | What | Where |
 | --- | --- |
-| Settings and shortcuts | `UserDefaults` (bundle identifier `com.labs.snapix`) |
+| Settings and shortcuts | `UserDefaults` (bundle identifier `dev.labs.snapix`) |
 | Library | `~/Library/Application Support/Snapix/History` (200 captures by default, configurable) |
 | Diagnostic logs | `~/Library/Application Support/Snapix/Logs` |
 | Settings file (optional) | `~/.config/snapix/config.toml` |
-| Saved screenshots | `~/Pictures/Snapix` by default, configurable in Preferences |
+| Saved screenshots | `~/Pictures/Snapix` by default, configurable in Settings |
 
 ## 🙌 Contributing
 
@@ -235,3 +236,9 @@ Issues and pull requests are welcome.
 5. Push the branch and open a pull request. Keep pull requests focused and describe user-facing behaviour changes.
 
 See the [changelog](CHANGELOG.md) for what changed in each version.
+
+## ©️ License
+
+Snapix is released under the [MIT License](LICENSE).
+
+Copyright © Thomas Jost.
