@@ -29,14 +29,14 @@ private struct ColorPanelView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                RoundedRectangle(cornerRadius: 8).fill(Color(nsColor: color)).frame(width: 44, height: 44)
-                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.primary.opacity(0.25)))
-                VStack(alignment: .leading, spacing: 2) {
+                RoundedRectangle(cornerRadius: Design.rowRadius).fill(Color(nsColor: color)).frame(width: 44, height: 44)
+                    .overlay(RoundedRectangle(cornerRadius: Design.rowRadius).stroke(Color.primary.opacity(0.25)))
+                VStack(alignment: .leading, spacing: Design.Space.hairline) {
                     Text(ColorFormat.hex.string(for: color)).font(.system(size: 16, weight: .semibold, design: .monospaced)).foregroundStyle(.primary)
-                    Text("Click a value to copy it").font(.system(size: 11)).foregroundStyle(Color.primary.opacity(0.5))
+                    Text("Click a value to copy it").font(Design.label).foregroundStyle(Color.primary.opacity(0.5))
                 }
                 Spacer()
-                Button(action: onClose) { Image(systemName: "xmark").font(.system(size: 11, weight: .semibold)) }.buttonStyle(.plain).foregroundStyle(Color.primary.opacity(0.6))
+                Button(action: onClose) { Image(systemName: "xmark").font(Design.labelStrong) }.buttonStyle(.plain).foregroundStyle(Design.Ink.strong)
             }
             VStack(spacing: 0) {
                 ForEach(ColorFormat.allCases, id: \.rawValue) { f in
@@ -46,21 +46,21 @@ private struct ColorPanelView: View {
                         copied = f
                     } label: {
                         HStack {
-                            Text(f.label).font(.system(size: 11)).foregroundStyle(Color.primary.opacity(0.55)).frame(width: 64, alignment: .leading)
+                            Text(f.label).font(Design.label).foregroundStyle(Design.Ink.secondary).frame(width: 64, alignment: .leading)
                             Text(f.string(for: color)).font(.system(size: 11, design: .monospaced)).foregroundStyle(Color.primary.opacity(0.92)).lineLimit(1)
                             Spacer()
                             if copied == f { Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(.green) }
                         }
-                        .padding(.vertical, 5).padding(.horizontal, 8).contentShape(Rectangle())
+                        .padding(.vertical, 5).padding(.horizontal, Design.Space.s).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
             }
-            .background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.06)))
+            .background(RoundedRectangle(cornerRadius: Design.rowRadius).fill(Color.primary.opacity(0.06)))
             let recent = RecentColors.all()
             if recent.count > 1 {
                 HStack(spacing: 6) {
-                    Text("Recent").font(.system(size: 11)).foregroundStyle(Color.primary.opacity(0.5))
+                    Text("Recent").font(Design.label).foregroundStyle(Color.primary.opacity(0.5))
                     ForEach(recent, id: \.self) { h in
                         Button { hex = h; copied = nil } label: {
                             Circle().fill(Color(nsColor: NSColor(hex: h))).frame(width: 18, height: 18).overlay(Circle().stroke(Color.primary.opacity(h == hex ? 0.9 : 0.25), lineWidth: 1))

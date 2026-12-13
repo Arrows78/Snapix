@@ -128,7 +128,7 @@ struct BackdropPanel: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Design.Space.m) {
             Toggle("Backdrop (K)", isOn: $model.cfg.enabled).toggleStyle(.switch).font(.headline)
             Group {
                 slider("Padding", $model.cfg.padding, 8...240)
@@ -161,12 +161,12 @@ struct BackdropPanel: View {
             }
             .disabled(!model.cfg.enabled)
 
-            LazyVGrid(columns: Array(repeating: GridItem(.fixed(48), spacing: 8), count: 5), spacing: 8) {
+            LazyVGrid(columns: Array(repeating: GridItem(.fixed(48), spacing: Design.Space.s), count: 5), spacing: Design.Space.s) {
                 ForEach(Array(BackdropConfig.presets.enumerated()), id: \.offset) { _, p in
                     Button {
                         model.cfg.fromHex = p.0; model.cfg.toHex = p.1; model.cfg.gradient = true; model.cfg.enabled = true
                     } label: {
-                        RoundedRectangle(cornerRadius: 8)
+                        RoundedRectangle(cornerRadius: Design.rowRadius)
                             .fill(LinearGradient(colors: [Color(nsColor: NSColor(hex: p.0)), Color(nsColor: NSColor(hex: p.1))],
                                                  startPoint: .topLeading, endPoint: .bottomTrailing))
                             .frame(width: 48, height: 30)
@@ -175,13 +175,13 @@ struct BackdropPanel: View {
                 }
             }
             Text("Wallpapers").font(.caption).foregroundStyle(.secondary)
-            LazyVGrid(columns: Array(repeating: GridItem(.fixed(70), spacing: 8), count: 4), spacing: 8) {
+            LazyVGrid(columns: Array(repeating: GridItem(.fixed(70), spacing: Design.Space.s), count: 4), spacing: Design.Space.s) {
                 ForEach(Array(BackdropConfig.wallpapers.enumerated()), id: \.offset) { i, w in
                     Button { model.cfg = model.cfg.applying(wallpaper: i) } label: {
                         ZStack(alignment: .bottomLeading) {
                             RoundedRectangle(cornerRadius: 7)
                                 .fill(LinearGradient(colors: [Color(nsColor: NSColor(hex: w.from)), Color(nsColor: NSColor(hex: w.to))], startPoint: .topLeading, endPoint: .bottomTrailing))
-                            Text(LocalizedStringKey(w.name)).font(.system(size: 9, weight: .semibold)).foregroundStyle(.white).padding(4)
+                            Text(LocalizedStringKey(w.name)).font(.system(size: 9, weight: .semibold)).foregroundStyle(.white).padding(Design.Space.xs)
                         }
                         .frame(width: 70, height: 42)
                     }
@@ -232,7 +232,7 @@ struct BackdropPanel: View {
                 if model.hasImage { Button("Remove image", action: model.removeImage) }
             }
         }
-        .padding(16)
+        .padding(Design.Space.l)
         .frame(width: 340)
     }
 }

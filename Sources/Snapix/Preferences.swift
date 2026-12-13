@@ -121,11 +121,11 @@ private struct Card<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if let title {
-                Text(title).font(.system(size: 11, weight: .semibold)).foregroundStyle(Color.primary.opacity(0.45)).textCase(.uppercase).padding(.leading, 4)
+                Text(title).font(Design.labelStrong).foregroundStyle(Design.Ink.tertiary).textCase(.uppercase).padding(.leading, Design.Space.xs)
             }
             VStack(spacing: 0) { content }
-                .background(RoundedRectangle(cornerRadius: 10).fill(Color.primary.opacity(0.05)))
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.primary.opacity(0.07)))
+                .background(RoundedRectangle(cornerRadius: Design.tileRadius).fill(Design.Fill.card))
+                .overlay(RoundedRectangle(cornerRadius: Design.tileRadius).stroke(Color.primary.opacity(0.07)))
         }
     }
 }
@@ -139,18 +139,18 @@ private struct Row<Control: View>: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(alignment: .center, spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.system(size: 13)).foregroundStyle(Color.primary.opacity(0.92))
+            HStack(alignment: .center, spacing: Design.Space.m) {
+                VStack(alignment: .leading, spacing: Design.Space.hairline) {
+                    Text(title).font(Design.title).foregroundStyle(Color.primary.opacity(0.92))
                     if let subtitle {
-                        Text(subtitle).font(.system(size: 11)).foregroundStyle(Color.primary.opacity(0.45)).fixedSize(horizontal: false, vertical: true)
+                        Text(subtitle).font(Design.label).foregroundStyle(Design.Ink.tertiary).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Spacer(minLength: 12)
                 control
             }
-            .padding(.horizontal, 12).padding(.vertical, 9)
-            if !last { Divider().overlay(Color.primary.opacity(0.06)).padding(.leading, 12) }
+            .padding(.horizontal, Design.Space.m).padding(.vertical, 9)
+            if !last { Divider().overlay(Color.primary.opacity(0.06)).padding(.leading, Design.Space.m) }
         }
     }
 }
@@ -176,7 +176,7 @@ private struct Page<Content: View>: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: Design.Space.xl) {
                 HStack(spacing: 10) {
                     Image(systemName: pane.symbol).font(.system(size: 14, weight: .medium)).foregroundStyle(.white)
                         .frame(width: 28, height: 28).background(RoundedRectangle(cornerRadius: 7).fill(pane.tint.gradient))
@@ -184,7 +184,7 @@ private struct Page<Content: View>: View {
                 }
                 content
             }
-            .padding(.horizontal, 24).padding(.top, 34).padding(.bottom, 24)
+            .padding(.horizontal, Design.Space.xxl).padding(.top, 34).padding(.bottom, Design.Space.xxl)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
@@ -196,16 +196,16 @@ private struct SidebarFooter: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Divider().overlay(Color.primary.opacity(0.08)).padding(.horizontal, 2).padding(.bottom, 10)
+            Divider().overlay(Design.Fill.base).padding(.horizontal, Design.Space.hairline).padding(.bottom, 10)
             HStack(spacing: 9) {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 30, height: 30)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(verbatim: "Snapix").font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.primary.opacity(0.9))
-                    Text(verbatim: "\(L("Version")) \(version)").font(.system(size: 11)).foregroundStyle(Color.primary.opacity(0.45))
+                    Text(verbatim: "Snapix").font(Design.bodyStrong).foregroundStyle(Color.primary.opacity(0.9))
+                    Text(verbatim: "\(L("Version")) \(version)").font(Design.label).foregroundStyle(Design.Ink.tertiary)
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 6).padding(.bottom, 12)
+            .padding(.horizontal, 6).padding(.bottom, Design.Space.m)
         }
     }
 }
@@ -355,7 +355,7 @@ struct PreferencesView: View {
     var body: some View {
         HStack(spacing: 0) {
             sidebar
-            Divider().overlay(Color.primary.opacity(0.08))
+            Divider().overlay(Design.Fill.base)
             Group {
                 switch pane {
                 case .general: general
@@ -379,16 +379,16 @@ struct PreferencesView: View {
     // MARK: Sidebar
 
     private var sidebar: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Design.Space.hairline) {
             ForEach(Pane.allCases) { p in
                 Button { pane = p } label: {
                     HStack(spacing: 9) {
-                        Image(systemName: p.symbol).font(.system(size: 11, weight: .medium)).foregroundStyle(.white)
-                            .frame(width: 22, height: 22).background(RoundedRectangle(cornerRadius: 6).fill(p.tint.gradient))
-                        Text(p.title).font(.system(size: 13)).foregroundStyle(Color.primary.opacity(pane == p ? 1 : 0.8))
+                        Image(systemName: p.symbol).font(Design.labelMedium).foregroundStyle(.white)
+                            .frame(width: 22, height: 22).background(RoundedRectangle(cornerRadius: Design.chipRadius).fill(p.tint.gradient))
+                        Text(p.title).font(Design.title).foregroundStyle(Color.primary.opacity(pane == p ? 1 : 0.8))
                         Spacer()
                     }
-                    .padding(.horizontal, 8).padding(.vertical, 5)
+                    .padding(.horizontal, Design.Space.s).padding(.vertical, 5)
                     .background(RoundedRectangle(cornerRadius: 7).fill(Color.primary.opacity(pane == p ? 0.12 : 0)))
                     .contentShape(Rectangle())
                 }
@@ -466,7 +466,7 @@ struct PreferencesView: View {
                 }
             }
             Text("Hover a preview and press ⌘C to copy, ⌘S to save, ⌘E or Return to edit, ⌘P to pin, Delete to remove it, Esc to close.")
-                .font(.system(size: 11)).foregroundStyle(Color.primary.opacity(0.45))
+                .font(Design.label).foregroundStyle(Design.Ink.tertiary)
             Card(title: "In the editor") {
                 ToggleRow("Close after copying", "⌘C in the editor or in a Quick Access card copies the image and closes it.", isOn: $closeAfterCopy)
                 ToggleRow("Reopen the last capture", "Opening Snapix again shows the last capture in the editor instead of the home window.", isOn: $reopenLastCapture, last: true)
@@ -679,7 +679,7 @@ struct PreferencesView: View {
                 }
             }
             Text("Press the shortcut again, or click Stop, to end a recording. The file is saved in your screenshots folder and copied to the clipboard.")
-                .font(.system(size: 11)).foregroundStyle(Color.primary.opacity(0.45))
+                .font(Design.label).foregroundStyle(Design.Ink.tertiary)
         }
     }
 
@@ -761,7 +761,7 @@ struct PreferencesView: View {
                 shortcutsVersion += 1
             }
             Text("Turn off the macOS screenshot shortcuts in System Settings › Keyboard › Keyboard Shortcuts › Screenshots if they clash.")
-                .font(.system(size: 11)).foregroundStyle(Color.primary.opacity(0.45))
+                .font(Design.label).foregroundStyle(Design.Ink.tertiary)
         }
     }
 
@@ -881,7 +881,7 @@ struct PreferencesView: View {
                     Row(title: "Authorization header (optional)", last: true) { SecureField("", text: $uploadAuth).textFieldStyle(.roundedBorder).frame(width: 260) }
                 }
                 Text("Images are sent as multipart/form-data. The response (plain URL or JSON with a \"url\" key) is copied to the clipboard.")
-                    .font(.system(size: 11)).foregroundStyle(Color.primary.opacity(0.45))
+                    .font(Design.label).foregroundStyle(Design.Ink.tertiary)
             }
         }
     }
@@ -933,12 +933,12 @@ struct PreferencesView: View {
 
     private var about: some View {
         Page(pane: .about) {
-            HStack(spacing: 16) {
+            HStack(spacing: Design.Space.l) {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 64, height: 64)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Snapix").font(.system(size: 22, weight: .bold)).foregroundStyle(.primary)
-                    Text(Self.versionString).font(.system(size: 12)).foregroundStyle(Color.primary.opacity(0.5))
-                    Text("Capture, annotate, polish, read text. Everything stays on your Mac.").font(.system(size: 12)).foregroundStyle(Color.primary.opacity(0.6))
+                    Text("Snapix").font(Design.heading).foregroundStyle(.primary)
+                    Text(Self.versionString).font(Design.body).foregroundStyle(Color.primary.opacity(0.5))
+                    Text("Capture, annotate, polish, read text. Everything stays on your Mac.").font(Design.body).foregroundStyle(Design.Ink.strong)
                 }
             }
             Card {
@@ -1076,7 +1076,7 @@ private struct PermissionRow: View {
 
     var body: some View {
         Row(title: title, subtitle: detail, last: last) {
-            HStack(spacing: 8) {
+            HStack(spacing: Design.Space.s) {
                 Image(systemName: granted ? "checkmark.circle.fill" : "exclamationmark.circle.fill").foregroundStyle(granted ? Color.green : Color.orange)
                 if !granted { Button("Open System Settings") { NSWorkspace.shared.open(URL(string: url)!) } }
             }

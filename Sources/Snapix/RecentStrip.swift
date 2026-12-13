@@ -18,8 +18,8 @@ private struct StripCard: View {
 
     private func button(_ symbol: String, _ tip: String, _ run: @escaping () -> Void) -> some View {
         Button(action: run) {
-            Image(systemName: symbol).font(.system(size: 12, weight: .medium)).foregroundStyle(.white)
-                .frame(width: 26, height: 24).background(RoundedRectangle(cornerRadius: 6).fill(Color.black.opacity(0.55)))
+            Image(systemName: symbol).font(Design.bodyMedium).foregroundStyle(.white)
+                .frame(width: 26, height: 24).background(RoundedRectangle(cornerRadius: Design.chipRadius).fill(Color.black.opacity(0.55)))
         }
         .buttonStyle(.plain).help(tip)
     }
@@ -51,7 +51,7 @@ private struct StripView: View {
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 12) { ForEach(items) { StripCard(item: $0, onClose: onClose) } }.padding(14)
+            HStack(spacing: Design.Space.m) { ForEach(items) { StripCard(item: $0, onClose: onClose) } }.padding(14)
         }
         .frame(height: 162)
         .background(Color(nsColor: Theme.window).opacity(0.94))

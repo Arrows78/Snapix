@@ -38,19 +38,19 @@ private struct SidebarView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Layers").font(.system(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.45)).textCase(.uppercase)
-                .padding(.horizontal, 14).padding(.top, 12).padding(.bottom, 8)
+            Text("Layers").font(Design.labelStrong).foregroundStyle(.white.opacity(0.45)).textCase(.uppercase)
+                .padding(.horizontal, 14).padding(.top, Design.Space.m).padding(.bottom, Design.Space.s)
             if model.rows.isEmpty {
-                Text("Annotations you add appear here.").font(.system(size: 12)).foregroundStyle(.white.opacity(0.45)).padding(.horizontal, 14)
+                Text("Annotations you add appear here.").font(Design.body).foregroundStyle(.white.opacity(0.45)).padding(.horizontal, 14)
                 Spacer()
             } else {
                 ScrollView {
-                    VStack(spacing: 2) {
+                    VStack(spacing: Design.Space.hairline) {
                         ForEach(model.rows) { row in
-                            HStack(spacing: 8) {
+                            HStack(spacing: Design.Space.s) {
                                 Image(nsImage: ToolGlyph.image(for: row.tool)).renderingMode(.template).resizable().frame(width: 16, height: 16)
                                     .foregroundStyle(Color(nsColor: NSColor(hex: row.colorHex)))
-                                Text(row.summary).font(.system(size: 12)).foregroundStyle(.white.opacity(0.9)).lineLimit(1)
+                                Text(row.summary).font(Design.body).foregroundStyle(.white.opacity(0.9)).lineLimit(1)
                                 Spacer(minLength: 4)
                                 Group {
                                     Button { model.onMove?(row.id, 1) } label: { Image(systemName: "chevron.up") }.help(L("Bring forward"))

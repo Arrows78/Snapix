@@ -141,8 +141,8 @@ struct LibraryThumb: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 8).fill(Color.secondary.opacity(0.12))
-            if let image { Image(nsImage: image).resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 6)).padding(4) }
+            RoundedRectangle(cornerRadius: Design.rowRadius).fill(Color.secondary.opacity(0.12))
+            if let image { Image(nsImage: image).resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: Design.chipRadius)).padding(Design.Space.xs) }
         }
         .overlay(alignment: .bottomTrailing) {
             if item.kind != .screenshot {
@@ -247,7 +247,7 @@ private struct LibraryView: View {
                 Text(LF("%d item(s)", visible.count)).foregroundStyle(.secondary)
             }
             .padding(10)
-            HStack(spacing: 8) {
+            HStack(spacing: Design.Space.s) {
                 if !selection.isEmpty {
                     Text(LF("%d selected", selection.count)).foregroundStyle(.secondary)
                     Stepper(LF("Gap: %d px", gap), value: $gap, in: 0...200, step: 8).controlSize(.small)
@@ -262,7 +262,7 @@ private struct LibraryView: View {
                 Button("Reveal in Finder") { NSWorkspace.shared.open(History.folder) }
                 Button("Clear All", role: .destructive) { History.clear(); reload() }.disabled(!items.contains { $0.kind == .screenshot })
             }
-            .padding(.horizontal, 10).padding(.bottom, 8)
+            .padding(.horizontal, 10).padding(.bottom, Design.Space.s)
             Divider()
             if visible.isEmpty {
                 Spacer()
@@ -270,9 +270,9 @@ private struct LibraryView: View {
                 Spacer()
             } else {
                 ScrollView {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: 12)], spacing: 12) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: Design.Space.m)], spacing: Design.Space.m) {
                         ForEach(visible) { item in
-                            VStack(spacing: 4) {
+                            VStack(spacing: Design.Space.xs) {
                                 LibraryThumb(item: item)
                                     .overlay(alignment: .topLeading) {
                                         if let n = selection.firstIndex(of: item.url) {
@@ -280,7 +280,7 @@ private struct LibraryView: View {
                                                 .frame(width: 20, height: 20).background(Circle().fill(Color.accentColor)).padding(6)
                                         }
                                     }
-                                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.accentColor, lineWidth: selection.contains(item.url) ? 2 : 0))
+                                    .overlay(RoundedRectangle(cornerRadius: Design.rowRadius).stroke(Color.accentColor, lineWidth: selection.contains(item.url) ? 2 : 0))
                                 Text(item.kind == .screenshot ? (item.url.deletingPathExtension().lastPathComponent.components(separatedBy: "@").first ?? "") : item.url.lastPathComponent)
                                     .font(.caption2).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                             }
@@ -303,7 +303,7 @@ private struct LibraryView: View {
                             }
                         }
                     }
-                    .padding(12)
+                    .padding(Design.Space.m)
                 }
             }
         }

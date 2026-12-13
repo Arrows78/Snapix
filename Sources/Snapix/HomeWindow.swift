@@ -48,37 +48,37 @@ private struct CaptureCard: View {
 
     var body: some View {
         Button(action: run) {
-            HStack(spacing: 12) {
+            HStack(spacing: Design.Space.m) {
                 Image(systemName: action.symbol)
                     .font(.system(size: 17, weight: .medium))
                     .foregroundStyle(.white)
                     .frame(width: 36, height: 36)
                     .background(RoundedRectangle(cornerRadius: 9).fill(action.tint.gradient))
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(action.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.primary.opacity(0.92))
+                    Text(action.title).font(Design.titleStrong).foregroundStyle(Color.primary.opacity(0.92))
                         .lineLimit(2).minimumScaleFactor(0.85)
                     if let keys = action.combo?.keys {
-                        HStack(spacing: 4) {
+                        HStack(spacing: Design.Space.xs) {
                             ForEach(Array(keys.enumerated()), id: \.offset) { _, k in
                                 Text(k).font(.system(size: 13, weight: .semibold, design: .rounded)).foregroundStyle(Color.primary.opacity(0.85))
                                     .frame(minWidth: 22, minHeight: 22).padding(.horizontal, k.count > 1 ? 4 : 0)
-                                    .background(RoundedRectangle(cornerRadius: 6).fill(Color.primary.opacity(0.10)))
-                                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.primary.opacity(0.14)))
+                                    .background(RoundedRectangle(cornerRadius: Design.chipRadius).fill(Color.primary.opacity(0.10)))
+                                    .overlay(RoundedRectangle(cornerRadius: Design.chipRadius).stroke(Color.primary.opacity(0.14)))
                             }
                         }
                     } else {
-                        Text(L("No shortcut")).font(.system(size: 11)).foregroundStyle(Color.primary.opacity(0.4))
+                        Text(L("No shortcut")).font(Design.label).foregroundStyle(Design.Ink.faint)
                     }
                 }
                 Spacer(minLength: 0)
             }
             .padding(10)
             .frame(maxWidth: .infinity, minHeight: 74, maxHeight: 74, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 12).fill(Color.primary.opacity(hover ? 0.10 : 0.05)))
+            .background(RoundedRectangle(cornerRadius: Design.cardRadius).fill(Color.primary.opacity(hover ? 0.10 : 0.05)))
             .scaleEffect(hover ? 1.015 : 1)
             .shadow(color: action.tint.opacity(hover ? 0.28 : 0), radius: 10, y: 3)
             .animation(.easeOut(duration: 0.14), value: hover)
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.primary.opacity(hover ? 0.18 : 0.08)))
+            .overlay(RoundedRectangle(cornerRadius: Design.cardRadius).stroke(Color.primary.opacity(hover ? 0.18 : 0.08)))
         }
         .buttonStyle(.plain)
         .focusEffectDisabled()
@@ -95,8 +95,8 @@ private struct HomeView: View {
     private let columns = [GridItem(.adaptive(minimum: 230), spacing: 10)]
 
     private func section(_ title: LocalizedStringKey, _ actions: [Action]) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.system(size: 11, weight: .semibold)).foregroundStyle(Color.primary.opacity(0.45)).textCase(.uppercase)
+        VStack(alignment: .leading, spacing: Design.Space.s) {
+            Text(title).font(Design.labelStrong).foregroundStyle(Design.Ink.tertiary).textCase(.uppercase)
             LazyVGrid(columns: columns, spacing: 10) {
                 ForEach(actions, id: \.self) { a in CaptureCard(action: a) { onAction(a) } }
             }
@@ -104,16 +104,16 @@ private struct HomeView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            HStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: Design.Space.xl) {
+            HStack(spacing: Design.Space.m) {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 44, height: 44)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Snapix").font(.system(size: 22, weight: .bold)).foregroundStyle(.primary)
-                    Text("Choose a capture type").font(.system(size: 12)).foregroundStyle(Color.primary.opacity(0.5))
+                VStack(alignment: .leading, spacing: Design.Space.hairline) {
+                    Text("Snapix").font(Design.heading).foregroundStyle(.primary)
+                    Text("Choose a capture type").font(Design.body).foregroundStyle(Color.primary.opacity(0.5))
                 }
                 Spacer()
                 Button(action: onPreferences) { Image(systemName: "gearshape").font(.system(size: 14)) }
-                    .buttonStyle(.plain).focusEffectDisabled().foregroundStyle(Color.primary.opacity(0.6)).help(L("Settings…"))
+                    .buttonStyle(.plain).focusEffectDisabled().foregroundStyle(Design.Ink.strong).help(L("Settings…"))
             }
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 18) {
@@ -122,7 +122,7 @@ private struct HomeView: View {
                     section("Recording", [.record, .recordFullscreen, .recordWindow, .recordGIF])
                     section("Tools", [.quickAccess, .ocr, .cutout, .pickColor, .contrast])
                 }
-                .padding(.vertical, 2)
+                .padding(.vertical, Design.Space.hairline)
             }
             HStack(spacing: 10) {
                 pill("photo.on.rectangle", L("Open Library")) { onAction(.library) }
@@ -131,21 +131,21 @@ private struct HomeView: View {
                 pill("keyboard", L("Show Shortcuts")) { onAction(.shortcuts) }
                 Spacer()
                 Toggle("Show this window at launch", isOn: Binding(get: { !hideHome }, set: { hideHome = !$0 }))
-                    .toggleStyle(.checkbox).font(.system(size: 11)).foregroundStyle(Color.primary.opacity(0.55))
+                    .toggleStyle(.checkbox).font(Design.label).foregroundStyle(Design.Ink.secondary)
             }
         }
-        .padding(.horizontal, 24)
+        .padding(.horizontal, Design.Space.xxl)
         .padding(.top, 38)
-        .padding(.bottom, 16)
+        .padding(.bottom, Design.Space.l)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Color(nsColor: Theme.adaptiveWindow))
     }
 
     private func pill(_ symbol: String, _ title: String, _ run: @escaping () -> Void) -> some View {
         Button(action: run) {
-            Label(title, systemImage: symbol).font(.system(size: 12, weight: .medium)).lineLimit(1).fixedSize()
+            Label(title, systemImage: symbol).font(Design.bodyMedium).lineLimit(1).fixedSize()
                 .padding(.horizontal, 10).padding(.vertical, 6)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.08)))
+                .background(RoundedRectangle(cornerRadius: Design.rowRadius).fill(Design.Fill.base))
         }
         .buttonStyle(.plain)
         .focusEffectDisabled()

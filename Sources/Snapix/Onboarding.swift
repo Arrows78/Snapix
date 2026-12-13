@@ -47,14 +47,14 @@ private struct OnboardingView: View {
     private var welcome: some View {
         VStack(spacing: 18) {
             Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 84, height: 84)
-            Text("Welcome to Snapix").font(.system(size: 26, weight: .bold)).foregroundStyle(.primary)
-            VStack(alignment: .leading, spacing: 12) {
+            Text("Welcome to Snapix").font(Design.display).foregroundStyle(.primary)
+            VStack(alignment: .leading, spacing: Design.Space.m) {
                 ForEach(highlights, id: \.0) { h in
-                    HStack(spacing: 12) {
+                    HStack(spacing: Design.Space.m) {
                         Image(systemName: h.0).font(.system(size: 16, weight: .medium)).foregroundStyle(Color(nsColor: Theme.accent)).frame(width: 28)
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(LocalizedStringKey(h.1)).font(.system(size: 13, weight: .semibold)).foregroundStyle(.primary)
-                            Text(LocalizedStringKey(h.2)).font(.system(size: 12)).foregroundStyle(Color.primary.opacity(0.55))
+                            Text(LocalizedStringKey(h.1)).font(Design.titleStrong).foregroundStyle(.primary)
+                            Text(LocalizedStringKey(h.2)).font(Design.body).foregroundStyle(Design.Ink.secondary)
                         }
                     }
                 }
@@ -64,58 +64,58 @@ private struct OnboardingView: View {
     }
 
     private func permissionRow(_ title: LocalizedStringKey, _ detail: LocalizedStringKey, _ granted: Bool, optional: Bool, action: @escaping () -> Void) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Design.Space.m) {
             Image(systemName: granted ? "checkmark.circle.fill" : (optional ? "circle.dashed" : "exclamationmark.circle.fill"))
                 .font(.system(size: 20)).foregroundStyle(granted ? Color.green : (optional ? Color.gray : Color.orange))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(.primary)
-                Text(detail).font(.system(size: 11)).foregroundStyle(Color.primary.opacity(0.55))
+            VStack(alignment: .leading, spacing: Design.Space.hairline) {
+                Text(title).font(Design.titleStrong).foregroundStyle(.primary)
+                Text(detail).font(Design.label).foregroundStyle(Design.Ink.secondary)
             }
             Spacer()
             if !granted { Button("Allow", action: action) }
         }
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 10).fill(Color.primary.opacity(0.05)))
+        .padding(Design.Space.m)
+        .background(RoundedRectangle(cornerRadius: Design.tileRadius).fill(Design.Fill.card))
     }
 
     private var permissions: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Permissions").font(.system(size: 22, weight: .bold)).foregroundStyle(.primary)
-            Text("Snapix needs macOS to let it see your screen. Nothing ever leaves your Mac.").font(.system(size: 12)).foregroundStyle(Color.primary.opacity(0.55))
+            Text("Permissions").font(Design.heading).foregroundStyle(.primary)
+            Text("Snapix needs macOS to let it see your screen. Nothing ever leaves your Mac.").font(Design.body).foregroundStyle(Design.Ink.secondary)
             permissionRow("Screen Recording", "Required to capture and record.", screenGranted, optional: false) {
                 CGRequestScreenCaptureAccess()
                 if let u = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") { NSWorkspace.shared.open(u) }
             }
             permissionRow("Accessibility", "Optional: capture interface elements by hovering them.", axGranted, optional: true) { ElementPicker.requestAccess() }
-            Text("You may need to relaunch Snapix after allowing Screen Recording.").font(.system(size: 11)).foregroundStyle(Color.primary.opacity(0.4))
+            Text("You may need to relaunch Snapix after allowing Screen Recording.").font(Design.label).foregroundStyle(Design.Ink.faint)
             Spacer()
         }
-        .padding(.horizontal, 32).padding(.top, 36)
+        .padding(.horizontal, Design.Space.xxxl).padding(.top, 36)
     }
 
     private var shortcuts: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Your shortcuts").font(.system(size: 22, weight: .bold)).foregroundStyle(.primary)
-            Text("Snapix lives in the menu bar. These work from anywhere; change them in Settings.").font(.system(size: 12)).foregroundStyle(Color.primary.opacity(0.55))
+            Text("Your shortcuts").font(Design.heading).foregroundStyle(.primary)
+            Text("Snapix lives in the menu bar. These work from anywhere; change them in Settings.").font(Design.body).foregroundStyle(Design.Ink.secondary)
             VStack(spacing: 0) {
                 ForEach(Action.allCases.filter { $0.combo != nil }, id: \.self) { a in
                     HStack {
-                        Text(a.title).font(.system(size: 13)).foregroundStyle(Color.primary.opacity(0.9))
+                        Text(a.title).font(Design.title).foregroundStyle(Color.primary.opacity(0.9))
                         Spacer()
-                        HStack(spacing: 4) {
+                        HStack(spacing: Design.Space.xs) {
                             ForEach(Array((a.combo?.keys ?? []).enumerated()), id: \.offset) { _, k in
                                 Text(k).font(.system(size: 13, weight: .semibold, design: .rounded)).foregroundStyle(Color.primary.opacity(0.85))
-                                    .frame(minWidth: 22, minHeight: 22).background(RoundedRectangle(cornerRadius: 6).fill(Color.primary.opacity(0.1)))
+                                    .frame(minWidth: 22, minHeight: 22).background(RoundedRectangle(cornerRadius: Design.chipRadius).fill(Color.primary.opacity(0.1)))
                             }
                         }
                     }
-                    .padding(.horizontal, 12).padding(.vertical, 7)
+                    .padding(.horizontal, Design.Space.m).padding(.vertical, 7)
                 }
             }
-            .background(RoundedRectangle(cornerRadius: 10).fill(Color.primary.opacity(0.05)))
+            .background(RoundedRectangle(cornerRadius: Design.tileRadius).fill(Design.Fill.card))
             Spacer()
         }
-        .padding(.horizontal, 32).padding(.top, 36)
+        .padding(.horizontal, Design.Space.xxxl).padding(.top, 36)
     }
 }
 
