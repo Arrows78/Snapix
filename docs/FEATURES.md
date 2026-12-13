@@ -7,7 +7,9 @@ The full list of what Snapix does. The [README](../README.md#-features) has the 
 - [Library](#-library)
 - [Analysis](#-analysis)
 - [Output](#-output)
-- [Settings and behaviour](#-preferences-and-behaviour)
+- [For AI apps](#-for-ai-apps)
+- [Settings and behaviour](#-settings-and-behaviour)
+- [Quality](#-quality)
 
 ## 📷 Capture
 
@@ -154,6 +156,14 @@ The floating preview that appears after a capture.
 - **Sounds**: optional sound effects.
 - **Recall**: `⇧⌘6` brings back your last four captures as a persistent stack or, if you prefer, a scrollable strip of the 16 latest screenshots and recordings along the bottom of the screen.
 
+## 🤖 For AI apps
+
+- **MCP server**: `Snapix --mcp` speaks the Model Context Protocol over stdio (JSON-RPC 2.0: `initialize`, `tools/list`, `tools/call`), with no dependency. `Snapix --mcp-config` prints the block to paste into an AI app's MCP settings.
+- **Tools**: `capture_screen` (area, fullscreen, window, active window, application, interface element, delayed, repeat), `scrolling_capture` (down, up, manual), `record_screen` (area, fullscreen, window, GIF; a second call stops it), `recognize_text`, `remove_background`, `pick_color`, `check_contrast`, `edit_clipboard_image`, `edit_last_capture`, `show_quick_access`, `open_library`, `show_shortcuts`, `open_settings`, `show_window` and `recent_captures`.
+- **Same actions as the URL scheme**: each tool builds a `snapix://` link (with `?then=copy,save,edit,pin,preview` for captures) and hands it to macOS, which delivers it to the running Snapix or launches it.
+- **You stay in control**: the tools follow the **URL scheme** switch in Settings; a capture still needs you at the screen (drag an area, allow Screen Recording). A tool returns when the action starts, not when it ends, so choose the result with `then` and read the file with `recent_captures`.
+- **Checked for real**: `Tests/SnapixTests/MCPTests.swift` covers the protocol and the links, and `scripts/check_mcp.py` runs a JSON-RPC exchange against the built binary.
+
 ## ⚙️ Settings and behaviour
 
 - **Languages**: English and French, chosen in Settings (independent of macOS, or following it).
@@ -162,7 +172,7 @@ The floating preview that appears after a capture.
 - **Shortcuts cheat sheet**: every shortcut in one floating sheet.
 - **config.toml**: your settings as a readable file at `~/.config/snapix/config.toml` (write, edit, apply, or apply at launch). Secrets are never written to it.
 - **Settings backup**: export or import preferences (never the upload credential) from **Settings › Backup**.
-- **URL scheme**: a switch for `snapix://` links.
+- **URL scheme**: a switch for `snapix://` links; the MCP server goes through it too.
 - **Library storage**: size limit and storage tools.
 - **Clipboard**: choose what happens to a picture found in the clipboard when the home window opens (ignore, ask or open).
 - **Editor and Quick Access**: close the editor after dragging the image out, and hide a Quick Access card while its editor is open.
@@ -170,3 +180,10 @@ The floating preview that appears after a capture.
 - **Confirmations**: an on-screen bubble, a system notification or both.
 - **Diagnostics**: one small local log file per day (kept 3, 7 or 30 days) and a *Report a problem* button that opens a prefilled GitHub issue.
 - **Updates**: a manual *Check for updates* that can download the new release into your Downloads folder (installing stays manual). Stable or beta channel. Snapix also checks once a day at launch (on by default, switch it off in Settings); only the version number is asked for and nothing about you is sent.
+
+## 🧪 Quality
+
+- **Swift 6**: the package uses the Swift 6 language mode with strict concurrency; types are main-actor isolated by default, and pure logic and background work are marked `nonisolated`.
+- **Tests**: `swift test` runs the Swift Testing suites (`Tests/SnapixTests`); `Snapix --selftest <dir>` keeps the checks that draw, stitch and encode images. `./scripts/ci.sh` runs both, plus the translations check (`scripts/check_l10n.py`), the MCP check and the release files check.
+- **Translations**: `fr.lproj` and `en.lproj` hold the same keys and placeholders, and every text in the code has an entry.
+- **Design tokens**: `DesignSystem.swift` names the radii, type sizes, spacing (4 pt grid) and secondary colours of the SwiftUI views.

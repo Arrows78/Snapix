@@ -73,6 +73,11 @@ The highlights below; the full list is in [`docs/FEATURES.md`](docs/FEATURES.md)
 - **config.toml and backup**: readable settings file, export and import of preferences.
 - **Languages**: English and French.
 
+### 🤖 For AI apps
+
+- **MCP server**: `Snapix --mcp` speaks the Model Context Protocol over stdio (JSON-RPC 2.0, no dependency). Its tools start the same actions as the URL scheme: screenshots (area, window, fullscreen…), scrolling capture, recording, text recognition, colour picker, Library, with `then` to copy, save, edit or pin the result. They go to the running Snapix, or launch it.
+- **You stay in control**: a capture still needs you at the screen (drag an area, grant Screen Recording), and the tools obey the **URL scheme** switch in Settings. `recent_captures` lists the latest files so an agent can read them.
+
 ## ⌨️ Default shortcuts
 
 | Shortcut | Action |
@@ -91,11 +96,36 @@ Every other action (active window, application, interface element, repeat last a
 
 `snapix://` followed by one of: `area`, `fullscreen`, `window`, `active-window`, `application`, `element`, `delayed`, `repeat`, `scrolling`, `scrolling-up`, `scrolling-manual`, `record`, `record-fullscreen`, `record-window`, `record-gif`, `ocr`, `cutout`, `pick-color`, `contrast`, `clipboard`, `last-capture`, `quick-access`, `library`, `shortcuts`, `preferences`, `home`.
 
-Capture actions accept an optional `?then=copy,save,edit,pin`. Links can be switched off in Settings.
+Capture actions accept an optional `?then=copy,save,edit,pin,preview`. Links can be switched off in Settings.
 
 ```bash
 open "snapix://area?then=copy"
 ```
+
+### 🤖 MCP server
+
+`Snapix --mcp` is a [Model Context Protocol](https://modelcontextprotocol.io) server on standard input and output, for AI apps such as Claude Desktop, Claude Code or Cursor. It needs no network and no dependency. Add it to the app's MCP settings (`Snapix --mcp-config` prints the block):
+
+```json
+{
+  "mcpServers": {
+    "snapix": { "command": "/Applications/Snapix.app/Contents/MacOS/Snapix", "args": ["--mcp"] }
+  }
+}
+```
+
+| Tool | What it does |
+| --- | --- |
+| `capture_screen` | `mode`: `area`, `fullscreen`, `window`, `active-window`, `application`, `element`, `delayed`, `repeat`. Optional `then`: `copy`, `save`, `edit`, `pin`, `preview`. |
+| `scrolling_capture` | `mode`: `down`, `up`, `manual`. Optional `then`. |
+| `record_screen` | `mode`: `area`, `fullscreen`, `window`, `gif`. Calling it again stops the recording. |
+| `recognize_text`, `remove_background` | Drag an area, then read its text and QR codes, or cut out its subject (on-device). |
+| `pick_color`, `check_contrast` | The colour picker and the contrast checker. |
+| `edit_clipboard_image`, `edit_last_capture` | Open the clipboard image, or the latest capture, in the editor. |
+| `show_quick_access`, `open_library`, `show_shortcuts`, `open_settings`, `show_window` | Open the matching window. |
+| `recent_captures` | The files of the latest captures (`limit` 1 to 50), newest first. |
+
+A tool returns as soon as the action starts: it does not wait for you to drag an area, and it cannot return the picture. Say where the result goes with `then`, then read it with `recent_captures`. If Snapix is not running, it is launched by macOS (it must be installed). `./scripts/check_mcp.py` runs a real exchange against the built binary.
 
 ## 🔐 Permissions
 
@@ -112,12 +142,13 @@ The optional keystroke display listens to key presses system-wide, so macOS may 
 
 | Area | Technologies |
 | --- | --- |
-| Language | Swift (Swift Package, no Xcode project) |
+| Language | Swift 6 (language mode 6, strict concurrency, main-actor default isolation), Swift Package, no Xcode project |
 | User interface | AppKit (menu bar, panels, overlays, canvas), SwiftUI (preferences, options) |
 | Capture and recording | ScreenCaptureKit, AVFoundation, ImageIO (GIF) |
 | Recognition | Vision (text, QR codes and barcodes) |
 | Persistence | `UserDefaults` for settings, PNG files for the Library, Keychain for secrets |
-| Testing | Built-in non-interactive self-test (`--selftest`) |
+| Testing | Swift Testing (`swift test`) for the pure logic, a built-in non-interactive self-test (`--selftest`) for drawing and formats |
+| AI apps | MCP server on stdio (`--mcp`), no dependency |
 
 ## 📦 Installation
 
@@ -167,7 +198,11 @@ Or build and install into `/Applications` in one go (quits the running copy and 
 | --- | --- |
 | `./build.sh` | Builds `build/Snapix.app`. `SNAPIX_UNIVERSAL=1` builds for Apple Silicon and Intel; `SNAPIX_SIGN_IDENTITY` picks the signing identity. |
 | `./install.sh [--no-launch]` | Builds, installs into `/Applications` and relaunches. |
-| `./scripts/ci.sh` | Runs the release tool tests, the release files check, the build and the self-test: the same checks as CI. |
+| `./scripts/ci.sh` | The same checks as CI: release tool tests, release files check, translations check, `swift test`, the build, the MCP check, then the self-test. |
+| `swift test` | The Swift Testing suites in `Tests/SnapixTests` (crop geometry, redaction, `config.toml`, style presets, colours, settings backup, update parsing, MCP). |
+| `python3 scripts/check_l10n.py` | Fails when `fr.lproj` and `en.lproj` differ in keys or placeholders, or when a text in the code has no entry. |
+| `python3 scripts/check_mcp.py [binary]` | Starts `Snapix --mcp` and checks a real JSON-RPC exchange (initialize, tools/list, tools/call, errors). |
+| `build/Snapix.app/Contents/MacOS/Snapix --mcp` | Runs the MCP server over stdio (what an AI app starts). `--mcp-config` prints the settings block. |
 | `./scripts/live_checks.sh` | Checks that need a real screen or a network peer (recording, window capture, S3 and custom OCR against mock servers). Needs Screen Recording; not part of CI. |
 | `build/Snapix.app/Contents/MacOS/Snapix --selftest <dir>` | Non-interactive checks (stitching, rendering, snapping, preview placement, curved arrows, contrast, formats, undo), writing sample images to `<dir>`. |
 | `swift Resources/make_icon.swift <out.png>` | Renders the 1024 px app icon. |
@@ -185,10 +220,11 @@ To publish a release, see [`docs/RELEASING.md`](docs/RELEASING.md).
 
 ```text
 Snapix/
-├── Package.swift          # Swift Package, one executable target
+├── Package.swift          # Swift 6 package: the app and its test target
 ├── build.sh               # Builds and signs build/Snapix.app
 ├── install.sh             # Builds, installs into /Applications, relaunches
-├── Resources/             # Info.plist, app icon and its generator, fr.lproj
+├── Resources/             # Info.plist, app icon and its generator, en.lproj and fr.lproj
+├── Tests/SnapixTests/     # Swift Testing suites for the logic that needs no screen
 ├── Sources/Snapix/
 │   ├── main.swift, AppDelegate.swift   # Entry point, menu bar, URL scheme
 │   ├── Capture, ScrollCapture, SelectionOverlay, ElementPicker, WindowBackground, PreviewPanel
@@ -200,15 +236,29 @@ Snapix/
 │   ├── History, Library, Combine, PinWindow, HomeWindow, RecentStrip, QuickActions
 │   ├── S3, TomlConfig, DiagnosticLog, ProblemReport, UpdateCheck   # Upload, config file, logs, updates
 │   ├── Toast, Feedback, ShortcutSheet, Onboarding                  # Feedback, shutter sound, cheat sheet, welcome tour
-│   ├── Settings, Preferences, HotKey, L10n                         # Preferences, shortcuts, localisation
+│   ├── Settings, Preferences, HotKey, L10n, DesignSystem           # Preferences, shortcuts, localisation, design tokens
+│   ├── MCP, Concurrency                                            # MCP server (--mcp), main-thread hop for background work
 │   └── SelfTest, DevChecks                                         # Behind --selftest and --check
-├── scripts/               # CI, release tool and its tests, live checks
+├── scripts/               # CI, translations and MCP checks, release tool and its tests, live checks
 ├── packaging/homebrew/    # Cask template for the Homebrew tap
 ├── docs/                  # Features, releasing guide, icon
 └── .github/workflows/     # CI, release preparation and release
 ```
 
 </details>
+
+## 🌐 What leaves your Mac
+
+Nothing is sent to the author, there is no telemetry, and no feature needs an account. These are the only network calls:
+
+| Feature | Sent to | What is sent |
+| --- | --- | --- |
+| Upload (optional, off until you configure it) | The HTTP endpoint or S3-compatible bucket **you** set up | The image you upload, with the header or signed request you configured. Nothing else. |
+| *Custom server* text recognition (optional, off unless you switch the engine to it) | The server **you** set up | The captured image, and the key you saved. The built-in Vision engine stays local and is the fallback. |
+| Update check (on once a day at launch, switch it off in **Settings › About**; and *Check for updates…*) | `api.github.com` | A request for the latest release of Snapix. Only the version number is asked for; nothing about you is sent. With **Download**, the release archive is fetched from `github.com`. |
+| *Report a problem* | Your browser, on `github.com` | A prefilled issue you review before sending. |
+
+Everything else (capture, annotation, Vision text recognition, background removal, the Library, colours) stays on the Mac. The MCP server speaks over standard input and output only, and starts actions through a local `snapix://` link.
 
 ## 💾 Local data
 
@@ -220,12 +270,22 @@ Snapix/
 | Settings file (optional) | `~/.config/snapix/config.toml` |
 | Saved screenshots | `~/Pictures/Snapix` by default, configurable in Settings |
 
+## 🗺️ Roadmap
+
+Not done yet, or not verifiable without hardware or accounts:
+
+- **Distribution**: notarised releases (they are signed ad hoc for now) and an in-place updater: today an update is downloaded and installed by hand.
+- **MCP**: tools cannot return the picture itself, only start the action and list the files; an area or window still needs you at the screen.
+- **Checks that need a screen**: recording, window capture, S3 and the custom OCR server are only covered by `scripts/live_checks.sh`, which needs Screen Recording and is not part of CI.
+- **Languages**: English and French only.
+- **Smaller ones**: cloud sync of the settings (it needs an iCloud entitlement, so a Developer ID).
+
 ## 🙌 Contributing
 
 Issues and pull requests are welcome.
 
 1. Fork the repository and create a branch.
-2. Make your change; extend the self-test in `Sources/Snapix/SelfTest.swift` when it is testable without a screen.
+2. Make your change; add a Swift Testing case in `Tests/SnapixTests` for pure logic, or extend the self-test in `Sources/Snapix/SelfTest.swift` for what needs drawing, and add French strings for new texts (`scripts/check_l10n.py` tells you which).
 3. Run the checks:
 
    ```bash
