@@ -735,3 +735,16 @@
 "Blur strength" = "Intensité du flou";
 "No text found in the selection" = "Aucun texte trouvé dans la sélection";
 "Text only" = "Texte seulement";
+"Radial" = "Radial";
+"Reverse" = "Inverser";
+"Image…" = "Image…";
+"Remove image" = "Retirer l'image";
+"Erase Text in Selection" = "Effacer le texte dans la sélection";
+"Zoom to Selection" = "Zoomer sur la sélection";
+"Annotation Shadows" = "Ombres des annotations";
+"Copy as File" = "Copier en fichier";
+"Copied as file" = "Copié en fichier";
+"%d text regions erased" = "%d zones de texte effacées";
+"Clear" = "Effacer";
+"model name" = "nom du modèle";
+"© your name" = "© votre nom";

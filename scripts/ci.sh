@@ -4,6 +4,7 @@ set -eu
 cd "$(dirname "$0")/.."
 python3 -B -m unittest discover -s scripts/tests -q
 python3 -B scripts/release.py check
+python3 -B scripts/check_l10n.py
 ./build.sh
 out=$(mktemp -d)
 build/Snapix.app/Contents/MacOS/Snapix --selftest "$out"

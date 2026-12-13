@@ -730,3 +730,16 @@
 "recording" = "recording";
 "using the built-in recognition" = "using the built-in recognition";
 "⌘C in the editor or in a Quick Access card copies the image and closes it." = "⌘C in the editor or in a Quick Access card copies the image and closes it.";
+"Radial" = "Radial";
+"Reverse" = "Reverse";
+"Image…" = "Image…";
+"Remove image" = "Remove image";
+"Erase Text in Selection" = "Erase Text in Selection";
+"Zoom to Selection" = "Zoom to Selection";
+"Annotation Shadows" = "Annotation Shadows";
+"Copy as File" = "Copy as File";
+"Copied as file" = "Copied as file";
+"%d text regions erased" = "%d text regions erased";
+"Clear" = "Clear";
+"model name" = "model name";
+"© your name" = "© your name";
