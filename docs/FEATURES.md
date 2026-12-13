@@ -169,4 +169,4 @@ The floating preview that appears after a capture.
 - **Recording overlays**: click ring colour, size and duration.
 - **Confirmations**: an on-screen bubble, a system notification or both.
 - **Diagnostics**: one small local log file per day (kept 3, 7 or 30 days) and a *Report a problem* button that opens a prefilled GitHub issue.
-- **Updates**: a manual *Check for updates* that can download the new release into your Downloads folder (installing stays manual). Stable or beta channel, with an optional once-a-day check at launch.
+- **Updates**: a manual *Check for updates* that can download the new release into your Downloads folder (installing stays manual). Stable or beta channel. Snapix also checks once a day at launch (on by default, switch it off in Settings); only the version number is asked for and nothing about you is sent.

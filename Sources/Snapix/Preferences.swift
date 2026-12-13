@@ -301,7 +301,7 @@ struct PreferencesView: View {
     @AppStorage("diagnosticLogs") private var diagnosticLogs = true
     @AppStorage("logDays") private var logDays = 7
     @AppStorage("updateChannel") private var updateChannel = "stable"
-    @AppStorage("updateCheckAtLaunch") private var updateCheckAtLaunch = false
+    @AppStorage("updateCheckAtLaunch") private var updateCheckAtLaunch = true
     @AppStorage("menuBarTimer") private var menuBarTimer = true
     @AppStorage("micDeviceID") private var micDeviceID = ""
     @AppStorage("cameraDeviceID") private var cameraDeviceID = ""
@@ -951,7 +951,7 @@ struct PreferencesView: View {
                 Row(title: "Update channel", subtitle: "Beta also offers pre-releases.") {
                     Picker("", selection: $updateChannel) { Text("Stable").tag("stable"); Text("Beta").tag("beta") }.labelsHidden().frame(width: 120)
                 }
-                ToggleRow("Check for updates at launch", "Asks GitHub once a day. Off by default: Snapix never contacts anyone unless you ask.", isOn: $updateCheckAtLaunch)
+                ToggleRow("Check for updates at launch", "Once a day. Only the version number is asked for; nothing about you is sent.", isOn: $updateCheckAtLaunch)
                 Row(title: "Updates", subtitle: "Asks GitHub for the latest release when you click.") {
                     HStack {
                         Button("Check for updates…") { UpdateCheck.run() }

@@ -1,6 +1,6 @@
 import AppKit
 
-/// Asks GitHub for the latest release, only when the user chooses "Check for updates".
+/// Asks GitHub for the latest release: once a day at launch (unless switched off in Settings) or when the user chooses "Check for updates".
 enum UpdateCheck {
     /// True when `latest` is a newer semantic version than `current` ("v1.2.0" and "1.2" are accepted).
     static func isNewer(_ latest: String, than current: String) -> Bool {
@@ -49,7 +49,7 @@ enum UpdateCheck {
         releases.first { ($0["draft"] as? Bool) != true && (includePrereleases || ($0["prerelease"] as? Bool) != true) }
     }
 
-    /// Looks for an update once a day at launch when the preference is on; only speaks up when there is one.
+    /// Looks for an update once a day at launch unless the preference is off; only speaks up when there is one.
     @MainActor
     static func checkAtLaunch() {
         guard Pref.bool("updateCheckAtLaunch") else { return }

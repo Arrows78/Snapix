@@ -343,7 +343,6 @@
 "Your shortcuts" = "Vos raccourcis";
 "Snapix lives in the menu bar. These work from anywhere; change them in Settings." = "Snapix vit dans la barre des menus. Ces raccourcis fonctionnent partout ; modifiez-les dans les Réglages.";
 "Updates" = "Mises à jour";
-"Asks GitHub for the latest release when you click. Snapix never checks on its own." = "Interroge GitHub pour la dernière version au clic. Snapix ne vérifie jamais de lui-même.";
 "Check for updates…" = "Rechercher des mises à jour…";
 "Welcome Tour" = "Visite de bienvenue";
 "Checking for updates…" = "Recherche de mises à jour…";
@@ -675,7 +674,7 @@
 "Stable" = "Stable";
 "Beta" = "Bêta";
 "Check for updates at launch" = "Rechercher les mises à jour au lancement";
-"Asks GitHub once a day. Off by default: Snapix never contacts anyone unless you ask." = "Interroge GitHub une fois par jour. Désactivé par défaut : Snapix ne contacte personne sans que vous le demandiez.";
+"Once a day. Only the version number is asked for; nothing about you is sent." = "Une fois par jour. Seul le numéro de version est demandé ; rien sur vous n'est envoyé.";
 "Asks GitHub for the latest release when you click." = "Interroge GitHub pour la dernière version au clic.";
 "Keep diagnostic logs" = "Conserver les journaux de diagnostic";
 "One small log file per day, stored only on this Mac." = "Un petit fichier de journal par jour, stocké uniquement sur ce Mac.";

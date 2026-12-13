@@ -23,7 +23,7 @@
 **Snapix** captures your screen, lets you annotate and polish the result, and reads the text out of it. It lives in the menu bar and answers to global hotkeys: area, window, fullscreen and scrolling captures, an editor with arrows, blur, spotlight, counters and a backdrop, OCR and QR codes, a colour picker and a contrast checker, pinned screenshots and a library of everything you captured.
 
 > [!NOTE]
-> Snapix runs entirely on your Mac: no account, no analytics. The only network calls are the optional upload to an HTTP endpoint or S3 bucket **you** configure, the optional *Custom server* text recognition (it receives the captured image, only if you switch the engine to it) and the update check, which asks GitHub for the latest release when you click *Check for updates* (or once a day at launch, if you turn that on).
+> Snapix runs on your Mac: no account, no analytics, nothing sent to the author. The only network calls are the optional upload to an HTTP endpoint or S3 bucket **you** configure, the optional *Custom server* text recognition (it receives the captured image, only if you switch the engine to it) and the update check, which asks GitHub for the latest release once a day at launch (switch it off in **Settings › About**) or when you click *Check for updates…*. Only the version number is asked for; nothing about you is sent. See [What leaves your Mac](#-what-leaves-your-mac).
 
 ## ✨ Features
 

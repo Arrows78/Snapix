@@ -23,7 +23,7 @@ enum Pref {
         "diagnosticLogs": true,
         "logDays": 7,
         "updateChannel": "stable",
-        "updateCheckAtLaunch": false,
+        "updateCheckAtLaunch": true,
         "menuBarTimer": true,
         "micDeviceID": "",
         "cameraDeviceID": "",

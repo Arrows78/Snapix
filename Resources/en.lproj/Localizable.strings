@@ -73,8 +73,7 @@
 "Ask" = "Ask";
 "Ask before closing an edited image" = "Ask before closing an edited image";
 "Asks GitHub for the latest release when you click." = "Asks GitHub for the latest release when you click.";
-"Asks GitHub for the latest release when you click. Snapix never checks on its own." = "Asks GitHub for the latest release when you click. Snapix never checks on its own.";
-"Asks GitHub once a day. Off by default: Snapix never contacts anyone unless you ask." = "Asks GitHub once a day. Off by default: Snapix never contacts anyone unless you ask.";
+"Once a day. Only the version number is asked for; nothing about you is sent." = "Once a day. Only the version number is asked for; nothing about you is sent.";
 "Aurora" = "Aurora";
 "Authorization header (optional)" = "Authorization header (optional)";
 "Auto" = "Auto";
