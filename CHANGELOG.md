@@ -4,6 +4,22 @@ All notable changes to Snapix are listed here, newest first. The file is generat
 from the commit messages (Conventional Commits) and the `v*` tags: do not edit it by hand. See
 `docs/RELEASING.md`. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.5.0] - 2026-12-13
+
+### Added
+
+- **l10n**: Add an explicit English localization
+- **updates**: Check for updates once a day at launch by default
+- **mcp**: Add a stdio MCP server (Snapix --mcp) that starts the URL-scheme actions
+
+### Changed
+
+- **ui**: Add design tokens and use them in the SwiftUI views
+
+### Fixed
+
+- **settings**: Call Preferences Settings (Réglages) and sentence-case Check for updates
+
 ## [1.4.0] - 2026-11-28
 
 ### Added
@@ -111,6 +127,7 @@ from the commit messages (Conventional Commits) and the `v*` tags: do not edit i
 
 - Initial release.
 
+[1.5.0]: https://github.com/Arrows78/Snapix/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/Arrows78/Snapix/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/Arrows78/Snapix/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/Arrows78/Snapix/compare/v1.1.0...v1.2.0
