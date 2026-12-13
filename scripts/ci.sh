@@ -7,6 +7,7 @@ python3 -B scripts/release.py check
 python3 -B scripts/check_l10n.py
 swift test
 ./build.sh
+python3 -B scripts/check_mcp.py build/Snapix.app/Contents/MacOS/Snapix
 out=$(mktemp -d)
 build/Snapix.app/Contents/MacOS/Snapix --selftest "$out"
 rm -rf "$out"
