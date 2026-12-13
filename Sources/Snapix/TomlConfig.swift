@@ -25,7 +25,7 @@ enum TomlConfig {
     }
 
     static func encode(_ settings: [String: Any]) -> String {
-        var out = "# Snapix settings. Edit a value and choose \"Apply config.toml\" in Preferences (or restart Snapix).\n# Secrets (upload header, API keys) are never written here.\n\n[settings]\n"
+        var out = "# Snapix settings. Edit a value and choose \"Apply config.toml\" in Settings (or restart Snapix).\n# Secrets (upload header, API keys) are never written here.\n\n[settings]\n"
         for key in settings.keys.sorted() {
             if let v = render(settings[key]) { out += "\"\(key)\" = \(v)\n" }
         }

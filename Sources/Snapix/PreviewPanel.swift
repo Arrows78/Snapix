@@ -434,7 +434,7 @@ final class PreviewController: NSObject {
         }
     }
 
-    /// Runs the action chosen in Preferences for a swipe to the right (dir > 0) or the left.
+    /// Runs the action chosen in Settings for a swipe to the right (dir > 0) or the left.
     private func performSwipe(_ dir: CGFloat) {
         let action = Pref.string(dir > 0 ? "previewSwipeRight" : "previewSwipeLeft")
         let isFile = shot.fileURL != nil

@@ -39,7 +39,7 @@
 "Open From Clipboard" = "Ouvrir depuis le presse-papiers";
 "Open Library" = "Ouvrir la bibliothèque";
 "Open Image…" = "Ouvrir une image…";
-"Preferences…" = "Préférences…";
+"Settings…" = "Réglages…";
 "Quit Snapix" = "Quitter Snapix";
 "Hide Snapix" = "Masquer Snapix";
 "Snapix" = "Snapix";
@@ -98,7 +98,7 @@
 "Copied to the clipboard" = "Copié dans le presse-papiers";
 "Saved %@" = "%@ enregistré";
 "Could not save: %@" = "Enregistrement impossible : %@";
-"Set an upload URL in Preferences › Upload first" = "Définissez d'abord une URL d'envoi dans Préférences › Envoi";
+"Set an upload URL in Settings › Upload first" = "Définissez d'abord une URL d'envoi dans Réglages › Envoi";
 "Uploading…" = "Envoi en cours…";
 "Upload failed (%@)" = "Échec de l'envoi (%@)";
 "Uploaded" = "Envoyé";
@@ -116,7 +116,7 @@
 "Scrolling up…" = "Défilement vers le haut…";
 "Scroll the content (up or down), then press Done" = "Faites défiler le contenu (haut ou bas), puis cliquez sur Terminé";
 "Done" = "Terminé";
-"Snapix Preferences" = "Préférences de Snapix";
+"Snapix Settings" = "Réglages de Snapix";
 "Snapix Library" = "Bibliothèque Snapix";
 "Press shortcut…" = "Appuyez sur un raccourci…";
 "Not set" = "Non défini";
@@ -204,7 +204,7 @@
 "Backup" = "Sauvegarde";
 "Settings exported" = "Réglages exportés";
 "This file is not a Snapix backup" = "Ce fichier n'est pas une sauvegarde Snapix";
-"Settings imported — reopen Preferences to see them" = "Réglages importés — rouvrez les Préférences pour les voir";
+"Settings imported — reopen Settings to see them" = "Réglages importés — rouvrez les Réglages pour les voir";
 "A backup holds your preferences, shortcuts and backdrop style. The upload authorization header is never exported." = "Une sauvegarde contient vos préférences, raccourcis et style de fond. L'en-tête d'autorisation de l'envoi n'est jamais exporté.";
 "Delete library screenshots" = "Supprimer les captures de la bibliothèque";
 "After 7 days" = "Après 7 jours";
@@ -281,7 +281,7 @@
 "Phone numbers" = "Numéros de téléphone";
 "Pins" = "Épingles";
 "Placeholders: {date} {time} {timestamp} {app}" = "Variables : {date} {time} {timestamp} {app}";
-"Preferences, shortcuts and the backdrop style go back to their defaults. Your screenshots are kept." = "Les préférences, raccourcis et le style de fond reviennent aux valeurs par défaut. Vos captures sont conservées.";
+"Settings, shortcuts and the backdrop style go back to their defaults. Your screenshots are kept." = "Les réglages, raccourcis et le style de fond reviennent aux valeurs par défaut. Vos captures sont conservées.";
 "Recognition language" = "Langue de reconnaissance";
 "Refresh" = "Actualiser";
 "Releases" = "Versions";
@@ -341,10 +341,10 @@
 "Allow" = "Autoriser";
 "You may need to relaunch Snapix after allowing Screen Recording." = "Il faudra peut-être relancer Snapix après avoir autorisé l'enregistrement d'écran.";
 "Your shortcuts" = "Vos raccourcis";
-"Snapix lives in the menu bar. These work from anywhere; change them in Preferences." = "Snapix vit dans la barre des menus. Ces raccourcis fonctionnent partout ; modifiez-les dans les Préférences.";
+"Snapix lives in the menu bar. These work from anywhere; change them in Settings." = "Snapix vit dans la barre des menus. Ces raccourcis fonctionnent partout ; modifiez-les dans les Réglages.";
 "Updates" = "Mises à jour";
 "Asks GitHub for the latest release when you click. Snapix never checks on its own." = "Interroge GitHub pour la dernière version au clic. Snapix ne vérifie jamais de lui-même.";
-"Check for Updates…" = "Rechercher des mises à jour…";
+"Check for updates…" = "Rechercher des mises à jour…";
 "Welcome Tour" = "Visite de bienvenue";
 "Checking for updates…" = "Recherche de mises à jour…";
 "Could not check for updates" = "Impossible de rechercher les mises à jour";
@@ -558,7 +558,7 @@
 "Connected (%d ms)" = "Connecté (%d ms)";
 "Sending the image to your OCR server…" = "Envoi de l'image à votre serveur OCR…";
 "using the built-in recognition" = "reconnaissance intégrée utilisée";
-"Set the server address and model in Preferences › Editor first" = "Indiquez d'abord l'adresse et le modèle du serveur dans Préférences › Éditeur";
+"Set the server address and model in Settings › Editor first" = "Indiquez d'abord l'adresse et le modèle du serveur dans Réglages › Éditeur";
 "Could not prepare the image" = "Impossible de préparer l'image";
 "The server answered HTTP %d" = "Le serveur a répondu HTTP %d";
 "The server's answer was not understood" = "La réponse du serveur n'a pas été comprise";
@@ -703,7 +703,7 @@
 "Settings file" = "Fichier de réglages";
 "Write" = "Écrire";
 "Apply config.toml" = "Appliquer config.toml";
-"Reads the file back. Restart Snapix or reopen Preferences to see every change." = "Relit le fichier. Relancez Snapix ou rouvrez les Préférences pour voir tous les changements.";
+"Reads the file back. Restart Snapix or reopen Settings to see every change." = "Relit le fichier. Relancez Snapix ou rouvrez les Réglages pour voir tous les changements.";
 "Apply" = "Appliquer";
 "Apply config.toml at launch" = "Appliquer config.toml au lancement";
 "Handy to keep several Macs in step with a synced dotfiles folder." = "Pratique pour garder plusieurs Mac alignés avec un dossier de configuration synchronisé.";

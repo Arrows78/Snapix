@@ -7,11 +7,11 @@ The full list of what Snapix does. The [README](../README.md#-features) has the 
 - [Library](#-library)
 - [Analysis](#-analysis)
 - [Output](#-output)
-- [Preferences and behaviour](#-preferences-and-behaviour)
+- [Settings and behaviour](#-preferences-and-behaviour)
 
 ## 📷 Capture
 
-Menu-bar icon and global hotkeys, rebindable in **Preferences › Shortcuts**.
+Menu-bar icon and global hotkeys, rebindable in **Settings › Shortcuts**.
 
 ### Screenshots
 
@@ -148,20 +148,20 @@ The floating preview that appears after a capture.
 
 - **Placement**: four corners or top / bottom centre, three sizes, slide or fade animation.
 - **Swipe**: a two-finger swipe left or right runs an action of your choice (dismiss, copy, save, edit, pin…).
-- **Buttons**: pick which ones a card shows in Preferences. The *More* menu has save as, share, copy as file, upload, hide sensitive data and delete.
+- **Buttons**: pick which ones a card shows in Settings. The *More* menu has save as, share, copy as file, upload, hide sensitive data and delete.
 - **Keys** while hovered: ⌘C, ⌘S, ⌘E, ⌘P, Delete, Esc.
 - **Recordings** get their own card (play, copy file, reveal, share, trash).
 - **Sounds**: optional sound effects.
 - **Recall**: `⇧⌘6` brings back your last four captures as a persistent stack or, if you prefer, a scrollable strip of the 16 latest screenshots and recordings along the bottom of the screen.
 
-## ⚙️ Preferences and behaviour
+## ⚙️ Settings and behaviour
 
-- **Languages**: English and French, chosen in Preferences (independent of macOS, or following it).
-- **Appearance**: follow the system, or force a light or dark theme for the home window, Preferences and panels. The editor stays dark, like most image tools. Shortcuts read ⌘ before ⇧ and show each key on its own cap.
+- **Languages**: English and French, chosen in Settings (independent of macOS, or following it).
+- **Appearance**: follow the system, or force a light or dark theme for the home window, Settings and panels. The editor stays dark, like most image tools. Shortcuts read ⌘ before ⇧ and show each key on its own cap.
 - **Startup and menu bar**: launch at login, optional menu bar icon, optional shutter sound, first-run welcome tour (permissions and shortcuts).
 - **Shortcuts cheat sheet**: every shortcut in one floating sheet.
 - **config.toml**: your settings as a readable file at `~/.config/snapix/config.toml` (write, edit, apply, or apply at launch). Secrets are never written to it.
-- **Settings backup**: export or import preferences (never the upload credential) from **Preferences › Backup**.
+- **Settings backup**: export or import preferences (never the upload credential) from **Settings › Backup**.
 - **URL scheme**: a switch for `snapix://` links.
 - **Library storage**: size limit and storage tools.
 - **Clipboard**: choose what happens to a picture found in the clipboard when the home window opens (ignore, ask or open).
@@ -169,4 +169,4 @@ The floating preview that appears after a capture.
 - **Recording overlays**: click ring colour, size and duration.
 - **Confirmations**: an on-screen bubble, a system notification or both.
 - **Diagnostics**: one small local log file per day (kept 3, 7 or 30 days) and a *Report a problem* button that opens a prefilled GitHub issue.
-- **Updates**: a manual *Check for Updates* that can download the new release into your Downloads folder (installing stays manual). Stable or beta channel, with an optional once-a-day check at launch.
+- **Updates**: a manual *Check for updates* that can download the new release into your Downloads folder (installing stays manual). Stable or beta channel, with an optional once-a-day check at launch.

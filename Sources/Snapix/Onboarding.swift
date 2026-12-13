@@ -95,7 +95,7 @@ private struct OnboardingView: View {
     private var shortcuts: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Your shortcuts").font(.system(size: 22, weight: .bold)).foregroundStyle(.primary)
-            Text("Snapix lives in the menu bar. These work from anywhere; change them in Preferences.").font(.system(size: 12)).foregroundStyle(Color.primary.opacity(0.55))
+            Text("Snapix lives in the menu bar. These work from anywhere; change them in Settings.").font(.system(size: 12)).foregroundStyle(Color.primary.opacity(0.55))
             VStack(spacing: 0) {
                 ForEach(Action.allCases.filter { $0.combo != nil }, id: \.self) { a in
                     HStack {

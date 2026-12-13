@@ -17,7 +17,7 @@ enum Redaction {
             }
         }
 
-        /// On unless the user turned it off in Preferences.
+        /// On unless the user turned it off in Settings.
         var isEnabled: Bool { UserDefaults.standard.object(forKey: prefKey) as? Bool ?? true }
 
         var pattern: String {

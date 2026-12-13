@@ -1,7 +1,7 @@
 import AppKit
 
 /// Text recognition by a server of your choice that speaks the common "chat completions" format with image input.
-/// Nothing is sent unless the engine is switched to Custom in Preferences.
+/// Nothing is sent unless the engine is switched to Custom in Settings.
 enum RemoteOCR {
     struct Config: Equatable {
         var baseURL: String
@@ -60,7 +60,7 @@ enum RemoteOCR {
 
     static func describe(_ error: Error) -> String {
         switch error {
-        case Failure.notConfigured: return L("Set the server address and model in Preferences › Editor first")
+        case Failure.notConfigured: return L("Set the server address and model in Settings › Editor first")
         case Failure.encoding: return L("Could not prepare the image")
         case let Failure.http(code): return LF("The server answered HTTP %d", code)
         case Failure.malformed: return L("The server's answer was not understood")

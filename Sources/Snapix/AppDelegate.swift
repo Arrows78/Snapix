@@ -163,10 +163,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let home = NSMenuItem(title: L("Show Snapix Window"), action: #selector(showHome), keyEquivalent: "")
         home.target = self
         menu.addItem(home)
-        let update = NSMenuItem(title: L("Check for Updates…"), action: #selector(checkUpdates), keyEquivalent: "")
+        let update = NSMenuItem(title: L("Check for updates…"), action: #selector(checkUpdates), keyEquivalent: "")
         update.target = self
         menu.addItem(update)
-        let prefs = NSMenuItem(title: L("Preferences…"), action: #selector(showPreferences), keyEquivalent: ",")
+        let prefs = NSMenuItem(title: L("Settings…"), action: #selector(showPreferences), keyEquivalent: ",")
         prefs.target = self
         menu.addItem(prefs)
         menu.addItem(withTitle: L("Quit Snapix"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
@@ -242,7 +242,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             i.keyEquivalentModifierMask = mods
             return i
         }
-        submenu(L("Snapix"), [mi(L("Preferences…"), "showPreferences", ","), .separator(),
+        submenu(L("Snapix"), [mi(L("Settings…"), "showPreferences", ","), .separator(),
                            mi(L("Hide Snapix"), "hide:", "h"), mi(L("Quit Snapix"), "terminate:", "q")])
         main.items[0].submenu?.items[0].target = self
         submenu(L("File"), [mi(L("Save"), "saveDocument:", "s"), mi(L("Save As…"), "saveDocumentAs:", "S", [.command, .shift]),

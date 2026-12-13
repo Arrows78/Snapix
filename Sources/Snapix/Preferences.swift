@@ -901,7 +901,7 @@ struct PreferencesView: View {
                         Button("Open") { Pref.writeConfigFile(); NSWorkspace.shared.open(TomlConfig.defaultURL) }
                     }
                 }
-                Row(title: "Apply config.toml", subtitle: "Reads the file back. Restart Snapix or reopen Preferences to see every change.") {
+                Row(title: "Apply config.toml", subtitle: "Reads the file back. Restart Snapix or reopen Settings to see every change.") {
                     Button("Apply") {
                         if let n = Pref.applyConfigFile() { (NSApp.delegate as? AppDelegate)?.reloadHotkeys(); applyLiveSettings(); Toast.show(LF("%d setting(s) changed", n), symbol: "checkmark.circle.fill"); PreferencesWindow.close() }
                         else { Toast.show(L("No config.toml found, or nothing usable in it"), symbol: "exclamationmark.triangle.fill") }
@@ -910,7 +910,7 @@ struct PreferencesView: View {
                 ToggleRow("Apply config.toml at launch", "Handy to keep several Macs in step with a synced dotfiles folder.", isOn: $configAutoApply, last: true)
             }
             Card(title: "Reset") {
-                Row(title: "Restore default settings", subtitle: "Preferences, shortcuts and the backdrop style go back to their defaults. Your screenshots are kept.", last: true) {
+                Row(title: "Restore default settings", subtitle: "Settings, shortcuts and the backdrop style go back to their defaults. Your screenshots are kept.", last: true) {
                     Button("Restore…", role: .destructive, action: resetSettings)
                 }
             }
@@ -954,7 +954,7 @@ struct PreferencesView: View {
                 ToggleRow("Check for updates at launch", "Asks GitHub once a day. Off by default: Snapix never contacts anyone unless you ask.", isOn: $updateCheckAtLaunch)
                 Row(title: "Updates", subtitle: "Asks GitHub for the latest release when you click.") {
                     HStack {
-                        Button("Check for Updates…") { UpdateCheck.run() }
+                        Button("Check for updates…") { UpdateCheck.run() }
                         Button("Welcome Tour") { Onboarding.show() }
                     }
                 }
@@ -1026,14 +1026,14 @@ struct PreferencesView: View {
         guard Pref.restore(data) != nil else { Toast.show(L("This file is not a Snapix backup"), duration: 3, symbol: "exclamationmark.triangle.fill"); return }
         (NSApp.delegate as? AppDelegate)?.reloadHotkeys()
         applyLiveSettings()
-        Toast.show(L("Settings imported — reopen Preferences to see them"), duration: 3, symbol: "checkmark.circle.fill")
+        Toast.show(L("Settings imported — reopen Settings to see them"), duration: 3, symbol: "checkmark.circle.fill")
         PreferencesWindow.close()
     }
 
     private func resetSettings() {
         let alert = NSAlert()
         alert.messageText = L("Restore default settings?")
-        alert.informativeText = L("Preferences, shortcuts and the backdrop style go back to their defaults. Your screenshots are kept.")
+        alert.informativeText = L("Settings, shortcuts and the backdrop style go back to their defaults. Your screenshots are kept.")
         alert.addButton(withTitle: L("Restore"))
         alert.addButton(withTitle: L("Cancel"))
         alert.alertStyle = .warning
@@ -1096,7 +1096,7 @@ enum PreferencesWindow {
     static func show() {
         if window == nil {
             let w = NSWindow(contentViewController: NSHostingController(rootView: PreferencesView()))
-            w.title = L("Snapix Preferences")
+            w.title = L("Snapix Settings")
             w.styleMask = [.titled, .closable, .fullSizeContentView]
             w.titlebarAppearsTransparent = true
             w.titleVisibility = .hidden

@@ -204,7 +204,7 @@ enum Exporter {
         }
         let endpoint = Pref.string("uploadURL").trimmingCharacters(in: .whitespaces)
         guard let url = URL(string: endpoint), url.scheme?.hasPrefix("http") == true else {
-            Toast.show(L("Set an upload URL in Preferences › Upload first"), duration: 3)
+            Toast.show(L("Set an upload URL in Settings › Upload first"), duration: 3)
             return
         }
         let (img, _) = prepared(image, scale: scale)

@@ -427,7 +427,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
 
     // MARK: Zoom
 
-    /// Opens at the zoom chosen in Preferences: fit to the window, actual size, or a fixed percentage.
+    /// Opens at the zoom chosen in Settings: fit to the window, actual size, or a fixed percentage.
     func applyDefaultZoom() {
         let fit = Self.initialMagnification(setting: Pref.string("defaultZoom"), fit: fitMagnification(), scale: doc.scale)
         scroll.magnification = max(scroll.minMagnification, min(scroll.maxMagnification, fit))

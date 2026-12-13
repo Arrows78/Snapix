@@ -1,6 +1,6 @@
 import AppKit
 
-/// Asks GitHub for the latest release, only when the user chooses "Check for Updates".
+/// Asks GitHub for the latest release, only when the user chooses "Check for updates".
 enum UpdateCheck {
     /// True when `latest` is a newer semantic version than `current` ("v1.2.0" and "1.2" are accepted).
     static func isNewer(_ latest: String, than current: String) -> Bool {

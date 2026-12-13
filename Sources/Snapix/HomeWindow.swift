@@ -113,7 +113,7 @@ private struct HomeView: View {
                 }
                 Spacer()
                 Button(action: onPreferences) { Image(systemName: "gearshape").font(.system(size: 14)) }
-                    .buttonStyle(.plain).focusEffectDisabled().foregroundStyle(Color.primary.opacity(0.6)).help(L("Preferences…"))
+                    .buttonStyle(.plain).focusEffectDisabled().foregroundStyle(Color.primary.opacity(0.6)).help(L("Settings…"))
             }
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 18) {
