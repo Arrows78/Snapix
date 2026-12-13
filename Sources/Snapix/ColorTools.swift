@@ -234,12 +234,14 @@ final class PixelBuffer {
 enum ColorTools {
     private static var sampler: NSColorSampler?
 
-    static func sample(_ done: @escaping (NSColor) -> Void) {
+    static func sample(_ done: @escaping @MainActor (NSColor) -> Void) {
         let s = NSColorSampler()
         sampler = s
         s.show { color in
-            sampler = nil
-            if let color { done(color) }
+            MainActor.assumeIsolated {
+                sampler = nil
+                if let color { done(color) }
+            }
         }
     }
 

@@ -4,7 +4,7 @@ import Vision
 
 /// Isolates the foreground subject of an image on a transparent background, using Vision's on-device segmentation.
 enum Cutout {
-    static func subject(of image: CGImage, completion: @escaping (CGImage?) -> Void) {
+    static func subject(of image: CGImage, completion: @escaping @MainActor (CGImage?) -> Void) {
         DispatchQueue.global(qos: .userInitiated).async {
             var result: CGImage?
             let req = VNGenerateForegroundInstanceMaskRequest()
@@ -14,7 +14,8 @@ enum Cutout {
                 let ci = CIImage(cvPixelBuffer: buffer)
                 result = CIContext().createCGImage(ci, from: ci.extent, format: .RGBA8, colorSpace: Renderer.sRGB)
             }
-            DispatchQueue.main.async { completion(result) }
+            let delivered = result
+            onMain { completion(delivered) }
         }
     }
 }

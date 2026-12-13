@@ -213,9 +213,9 @@ final class HomeWindow: NSObject, NSWindowDelegate {
         window?.makeKeyAndOrderFront(nil)
     }
 
-    private func dismissThen(_ work: @escaping () -> Void) {
+    private func dismissThen(_ work: @escaping @MainActor () -> Void) {
         window?.orderOut(nil)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: work)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { MainActor.assumeIsolated { work() } }
     }
 
     private func run(_ action: Action) {

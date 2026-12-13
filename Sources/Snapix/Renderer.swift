@@ -14,7 +14,7 @@ extension CGContext {
 
 /// Draws a document. Every context handed to it uses a top-left origin and 1 unit = 1 image pixel.
 enum Renderer {
-    static let sRGB = CGColorSpace(name: CGColorSpace.sRGB)!
+    nonisolated static let sRGB = CGColorSpace(name: CGColorSpace.sRGB)!
     private static let ciContext = CIContext()
     private static var blurCache: [String: CGImage] = [:]
     private static var blurCacheOwner: UnsafeMutableRawPointer?

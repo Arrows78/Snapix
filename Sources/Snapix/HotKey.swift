@@ -42,12 +42,12 @@ struct KeyCombo: Codable, Equatable {
     }
 }
 
-private func hotKeyHandler(_ next: EventHandlerCallRef?, _ event: EventRef?, _ userData: UnsafeMutableRawPointer?) -> OSStatus {
+nonisolated private func hotKeyHandler(_ next: EventHandlerCallRef?, _ event: EventRef?, _ userData: UnsafeMutableRawPointer?) -> OSStatus {
     var id = EventHotKeyID()
     GetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID), nil,
                       MemoryLayout<EventHotKeyID>.size, nil, &id)
     let fired = id.id
-    DispatchQueue.main.async { HotKeyCenter.shared.fire(fired) }
+    DispatchQueue.main.async { MainActor.assumeIsolated { HotKeyCenter.shared.fire(fired) } }
     return noErr
 }
 

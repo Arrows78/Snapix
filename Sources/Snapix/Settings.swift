@@ -4,6 +4,7 @@ import ServiceManagement
 
 /// UserDefaults-backed preferences. The same keys are used by `@AppStorage` in the preferences window.
 enum Pref {
+    nonisolated static let defaultSaveFolder = (NSHomeDirectory() as NSString).appendingPathComponent("Pictures/Snapix")
     static let defaults: [String: Any] = [
         "afterCopy": true,
         "afterSave": false,
@@ -66,7 +67,7 @@ enum Pref {
         "previewSwipe": true,
         "ocrDetectLinks": false,
         "afterPin": false,
-        "saveFolder": (NSHomeDirectory() as NSString).appendingPathComponent("Pictures/Snapix"),
+        "saveFolder": defaultSaveFolder,
         "filenameTemplate": "Snapix {date} at {time}",
         "format": "auto",
         "jpegQuality": 0.9,
@@ -134,19 +135,19 @@ enum Pref {
     ]
 
     static func register() { UserDefaults.standard.register(defaults: defaults) }
-    static func bool(_ k: String) -> Bool { UserDefaults.standard.bool(forKey: k) }
-    static func string(_ k: String) -> String { UserDefaults.standard.string(forKey: k) ?? "" }
-    static func integer(_ k: String) -> Int { UserDefaults.standard.integer(forKey: k) }
-    static func double(_ k: String) -> Double { UserDefaults.standard.double(forKey: k) }
+    nonisolated static func bool(_ k: String) -> Bool { UserDefaults.standard.bool(forKey: k) }
+    nonisolated static func string(_ k: String) -> String { UserDefaults.standard.string(forKey: k) ?? "" }
+    nonisolated static func integer(_ k: String) -> Int { UserDefaults.standard.integer(forKey: k) }
+    nonisolated static func double(_ k: String) -> Double { UserDefaults.standard.double(forKey: k) }
 
     /// The screenshots folder; an empty or blank setting falls back to the default one instead of the working directory.
-    static var saveFolderURL: URL {
+    nonisolated static var saveFolderURL: URL {
         let p = string("saveFolder").trimmingCharacters(in: .whitespaces)
-        return URL(fileURLWithPath: p.isEmpty ? (defaults["saveFolder"] as? String ?? NSHomeDirectory()) : p, isDirectory: true)
+        return URL(fileURLWithPath: p.isEmpty ? defaultSaveFolder : p, isDirectory: true)
     }
 
     /// Seconds of the countdown before a delayed capture.
-    static var delay: Int { max(1, UserDefaults.standard.integer(forKey: "captureDelay")) }
+    nonisolated static var delay: Int { max(1, UserDefaults.standard.integer(forKey: "captureDelay")) }
 
     // MARK: Backup
 

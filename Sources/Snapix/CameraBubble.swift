@@ -1,4 +1,4 @@
-import AVFoundation
+@preconcurrency import AVFoundation
 import AppKit
 
 /// A floating webcam preview placed over the recorded area, so it ends up in the video.

@@ -73,7 +73,7 @@ enum Toast {
 
         let work = DispatchWorkItem {
             NSAnimationContext.runAnimationGroup({ $0.duration = 0.3; p.animator().alphaValue = 0 }, completionHandler: {
-                p.orderOut(nil)
+                MainActor.assumeIsolated { p.orderOut(nil) }
             })
         }
         hideWork = work

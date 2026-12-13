@@ -2,7 +2,7 @@ import AppKit
 import Vision
 
 enum OCR {
-    struct Result {
+    nonisolated struct Result {
         var text: String
         var qrPayloads: [String]
         /// What ends up on the clipboard: QR payloads win over free text.
@@ -10,7 +10,7 @@ enum OCR {
         var isEmpty: Bool { clipboardText.isEmpty }
     }
 
-    static func recognize(_ image: CGImage, removeBreaks: Bool, completion: @escaping (Result) -> Void) {
+    static func recognize(_ image: CGImage, removeBreaks: Bool, completion: @escaping @MainActor (Result) -> Void) {
         DispatchQueue.global(qos: .userInitiated).async {
             let textRequest = VNRecognizeTextRequest()
             textRequest.recognitionLevel = .accurate
@@ -32,7 +32,8 @@ enum OCR {
                 .compactMap { $0.topCandidates(1).first?.string }
             let text = lines.joined(separator: removeBreaks ? " " : "\n")
             let codes = (barcodeRequest.results ?? []).compactMap { $0.payloadStringValue }
-            DispatchQueue.main.async { completion(Result(text: text, qrPayloads: codes)) }
+            let delivered = Result(text: text, qrPayloads: codes)
+            onMain { completion(delivered) }
         }
     }
 
@@ -46,7 +47,7 @@ enum OCR {
     }
 
     /// Line-level boxes of the text found in `region`, in image pixel coordinates (top-left origin).
-    static func textBoxes(in image: CGImage, region: CGRect, completion: @escaping ([CGRect]) -> Void) {
+    static func textBoxes(in image: CGImage, region: CGRect, completion: @escaping @MainActor ([CGRect]) -> Void) {
         let r = region.integral.intersection(CGRect(x: 0, y: 0, width: image.width, height: image.height))
         guard r.width >= 4, r.height >= 4, let crop = image.cropping(to: r) else { completion([]); return }
         DispatchQueue.global(qos: .userInitiated).async {
@@ -57,7 +58,8 @@ enum OCR {
                 let b = o.boundingBox // normalized, origin bottom-left
                 return CGRect(x: r.minX + b.minX * r.width, y: r.minY + (1 - b.maxY) * r.height, width: b.width * r.width, height: b.height * r.height)
             }
-            DispatchQueue.main.async { completion(boxes) }
+            let delivered = boxes
+            onMain { completion(delivered) }
         }
     }
 

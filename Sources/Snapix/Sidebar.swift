@@ -18,7 +18,7 @@ final class SidebarModel: ObservableObject {
     var onMove: ((UUID, Int) -> Void)?
 
     /// One-line description of an annotation for its row.
-    nonisolated static func summary(for a: Annotation) -> String {
+    static func summary(for a: Annotation) -> String {
         switch a.tool {
         case .text: return a.text.isEmpty ? Tool.text.title : String(a.text.prefix(28))
         case .counter: return "\(Tool.counter.title) \(a.number)"

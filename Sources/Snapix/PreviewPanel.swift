@@ -405,7 +405,7 @@ final class PreviewController: NSObject {
             ctx.duration = 0.22
             panel.animator().setFrame(out, display: true)
             panel.animator().alphaValue = 0
-        }, completionHandler: { [panel] in panel.orderOut(nil) })
+        }, completionHandler: { [panel] in MainActor.assumeIsolated { panel.orderOut(nil) } })
         Self.layoutAll()
     }
 

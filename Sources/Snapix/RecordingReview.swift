@@ -118,12 +118,12 @@ final class RecordingReview: NSObject, NSWindowDelegate {
             && (start.seconds > 0.05 || end.seconds < duration.seconds - 0.05) && end > start
         window.orderOut(nil)
         // Hands the final video over as is, or re-encoded as a GIF when asked.
-        let deliver: (URL) -> Void = { [weak self] file in
+        let deliver: @MainActor (URL) -> Void = { [weak self] file in
             guard asGIF else { self?.onSave(file); self?.finish(); return }
             Toast.show(L("Creating the GIF…"), duration: 30)
             Task { @MainActor in
                 let gif = await Recorder.makeGIF(from: file)
-                if let gif { try? FileManager.default.removeItem(at: file) }
+                if gif != nil { try? FileManager.default.removeItem(at: file) }
                 self?.onSave(gif ?? file)
                 self?.finish()
             }
@@ -152,11 +152,12 @@ final class RecordingReview: NSObject, NSWindowDelegate {
         export.outputURL = out
         export.outputFileType = .mp4
         export.timeRange = CMTimeRange(start: start, end: end)
+        // AVAssetExportSession is not Sendable; it is only read again in its own completion handler, once the export is over.
         nonisolated(unsafe) let session = export
         session.exportAsynchronously { [weak self] in
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
-                    guard let self else { return }
+                    if self == nil { return }
                     if session.status == .completed {
                         try? FileManager.default.removeItem(at: source)
                         deliver(out)
@@ -191,6 +192,7 @@ final class RecordingReview: NSObject, NSWindowDelegate {
         guard let export = AVAssetExportSession(asset: comp, presetName: AVAssetExportPresetHighestQuality) else { return false }
         export.outputURL = out
         export.outputFileType = .mp4
+        // AVAssetExportSession is not Sendable; it is only read again in its own completion handler, once the export is over.
         nonisolated(unsafe) let session = export
         return await withCheckedContinuation { cont in
             session.exportAsynchronously { cont.resume(returning: session.status == .completed) }

@@ -3,7 +3,7 @@ import AppKit
 /// Asks GitHub for the latest release: once a day at launch (unless switched off in Settings) or when the user chooses "Check for updates".
 enum UpdateCheck {
     /// True when `latest` is a newer semantic version than `current` ("v1.2.0" and "1.2" are accepted).
-    static func isNewer(_ latest: String, than current: String) -> Bool {
+    nonisolated static func isNewer(_ latest: String, than current: String) -> Bool {
         func parts(_ s: String) -> [Int] { s.trimmingCharacters(in: CharacterSet(charactersIn: "vV")).split(separator: ".").map { Int($0.prefix { $0.isNumber }) ?? 0 } }
         let a = parts(latest), b = parts(current)
         for i in 0..<max(a.count, b.count) {
@@ -14,7 +14,7 @@ enum UpdateCheck {
     }
 
     /// The release archive to download: a .dmg if there is one, else a .zip, and only from GitHub over https.
-    static func pickAsset(from json: [String: Any]) -> (url: URL, name: String)? {
+    nonisolated static func pickAsset(from json: [String: Any]) -> (url: URL, name: String)? {
         let assets = (json["assets"] as? [[String: Any]] ?? []).compactMap { a -> (URL, String)? in
             guard let s = a["browser_download_url"] as? String, let url = URL(string: s), let name = a["name"] as? String,
                   url.scheme == "https", let host = url.host, host == "github.com" || host.hasSuffix(".github.com") || host.hasSuffix(".githubusercontent.com") else { return nil }
@@ -45,7 +45,7 @@ enum UpdateCheck {
     }
 
     /// The release to offer: the latest stable one, or, on the beta channel, the newest of all releases (pre-releases included).
-    static func pick(from releases: [[String: Any]], includePrereleases: Bool) -> [String: Any]? {
+    nonisolated static func pick(from releases: [[String: Any]], includePrereleases: Bool) -> [String: Any]? {
         releases.first { ($0["draft"] as? Bool) != true && (includePrereleases || ($0["prerelease"] as? Bool) != true) }
     }
 

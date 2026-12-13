@@ -55,7 +55,7 @@ enum RecordingLog {
 
 /// A screenshot or a recording as shown in the Library.
 struct LibraryItem: Identifiable, Hashable {
-    enum Kind { case screenshot, video, gif }
+    nonisolated enum Kind { case screenshot, video, gif }
     let url: URL
     let kind: Kind
     let date: Date

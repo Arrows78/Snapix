@@ -6,7 +6,7 @@ enum ElementPicker {
     static var isTrusted: Bool { AXIsProcessTrusted() }
 
     static func requestAccess() {
-        _ = AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary)
+        _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
     }
 
     /// Rects (global coordinates, top-left origin) of the element at `point` and of its ancestors, smallest first.

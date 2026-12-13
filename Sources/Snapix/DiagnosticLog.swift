@@ -1,9 +1,9 @@
 import AppKit
-import UserNotifications
+@preconcurrency import UserNotifications
 
 /// One small log file per day, kept on this Mac only, so a problem can be described precisely in a bug report.
 enum DiagnosticLog {
-    static var folder: URL {
+    nonisolated static var folder: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Snapix/Logs", isDirectory: true)
     }
 

@@ -2,7 +2,7 @@ import AppKit
 import Vision
 
 /// Finds text that should not be shared (emails, card and bank numbers, phone numbers, secrets, IP addresses).
-enum Redaction {
+nonisolated enum Redaction {
     enum Kind: CaseIterable {
         case email, card, iban, secret, phone, ipAddress
 
@@ -98,7 +98,7 @@ enum Redaction {
     }
 
     /// Pixel boxes (top-left origin) of every word of text found inside `region` of the image.
-    static func wordBoxes(in image: CGImage, region: CGRect, completion: @escaping ([CGRect]) -> Void) {
+    @MainActor static func wordBoxes(in image: CGImage, region: CGRect, completion: @escaping @MainActor ([CGRect]) -> Void) {
         let bounds = CGRect(x: 0, y: 0, width: image.width, height: image.height)
         let r = region.integral.intersection(bounds)
         guard r.width >= 4, r.height >= 4, let crop = image.cropping(to: r) else { completion([]); return }
@@ -122,12 +122,13 @@ enum Redaction {
                     start = end
                 }
             }
-            DispatchQueue.main.async { completion(boxes) }
+            let delivered = boxes
+            onMain { completion(delivered) }
         }
     }
 
     /// Pixel boxes (top-left origin) of every sensitive piece of text in the image.
-    static func findBoxes(in image: CGImage, completion: @escaping ([CGRect]) -> Void) {
+    @MainActor static func findBoxes(in image: CGImage, completion: @escaping @MainActor ([CGRect]) -> Void) {
         DispatchQueue.global(qos: .userInitiated).async {
             let req = VNRecognizeTextRequest()
             req.recognitionLevel = .accurate
@@ -142,7 +143,8 @@ enum Redaction {
                     boxes.append(CGRect(x: b.minX * w, y: (1 - b.maxY) * h, width: b.width * w, height: b.height * h))
                 }
             }
-            DispatchQueue.main.async { completion(boxes) }
+            let delivered = boxes
+            onMain { completion(delivered) }
         }
     }
 }
